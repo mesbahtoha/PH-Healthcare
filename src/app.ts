@@ -57,6 +57,16 @@ app.get(
 		try {
 			const authHeader = req.headers.authorization;
 
+			// Fail closed: a destructive maintenance endpoint must never be
+			// publicly callable in production just because CRON_SECRET is
+			// missing from the environment.
+			if (!config.cron_secret && process.env.NODE_ENV === "production") {
+				throw new AppError(
+					httpStatus.SERVICE_UNAVAILABLE,
+					"CRON_SECRET is not configured, so the cleanup job is disabled.",
+				);
+			}
+
 			if (
 				config.cron_secret &&
 				authHeader !== `Bearer ${config.cron_secret}`
