@@ -5,9 +5,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "functions": {
-    "api/index.ts": {
+    "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "src/**"
+      "includeFiles": "src/app/templates/**"
     }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
