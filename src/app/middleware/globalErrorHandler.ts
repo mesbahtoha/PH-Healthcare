@@ -17,12 +17,19 @@ export const globalErrorHandler = async (
 	let statusCode: number = httpStatus.INTERNAL_SERVER_ERROR;
 	let errorMessage = err.message || "Internal Server Error";
 	const errorName = err.name || "Internal Server Error";
+	// Operational errors are part of the API contract (wrong password, duplicate
+	// email, expired OTP, ...). They must keep their real message in production,
+	// otherwise every client-side validation branch collapses into an opaque
+	// "Internal Server Error".
+	let isOperational = err instanceof AppError;
 	// let errorDetails = err.stack
 
 	if (err instanceof Prisma.PrismaClientValidationError) {
 		statusCode = httpStatus.BAD_REQUEST;
 		errorMessage = "You have provided incorrect field type or missing fields";
+		isOperational = true;
 	} else if (err instanceof Prisma.PrismaClientKnownRequestError) {
+		isOperational = true;
 		if (err.code === "P2002") {
 			(statusCode = httpStatus.BAD_REQUEST),
 				(errorMessage = "Duplicate Key Error");
@@ -33,8 +40,12 @@ export const globalErrorHandler = async (
 			(statusCode = httpStatus.BAD_REQUEST),
 				(errorMessage =
 					"An operation failed because it depends on one or more records that were required but not found.");
+		} else {
+			// Unmapped Prisma code: surface it in logs, keep the client generic.
+			isOperational = false;
 		}
 	} else if (err instanceof Prisma.PrismaClientInitializationError) {
+		isOperational = true;
 		if (err.errorCode === "P1000") {
 			statusCode = httpStatus.UNAUTHORIZED;
 			errorMessage =
@@ -54,16 +65,17 @@ export const globalErrorHandler = async (
 		errorMessage = err.message;
 	}
 
+	// Never dump internals when running on a hosting platform, even if
+	// NODE_ENV was left as "development" in the environment variables.
+	const verbose =
+		config.node_env === "development" && !process.env.VERCEL;
+
 	res.status(statusCode).json({
 		success: false,
 		statusCode: statusCode || httpStatus.INTERNAL_SERVER_ERROR,
-		name:
-			config.node_env === "development" ? errorName : "Internal Server Error",
-		message:
-			config.node_env === "development"
-				? errorMessage
-				: "Internal Server Error",
-		error: config.node_env === "development" ? err : undefined,
-		stack: config.node_env === "development" ? err.stack : undefined,
+		name: verbose || isOperational ? errorName : "Internal Server Error",
+		message: verbose || isOperational ? errorMessage : "Internal Server Error",
+		error: verbose ? err : undefined,
+		stack: verbose ? err.stack : undefined,
 	});
 };
