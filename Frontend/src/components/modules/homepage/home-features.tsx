@@ -16,14 +16,14 @@ const features = [
   {
     icon: Wallet,
     tint: "bg-emerald-50 text-emerald-600",
-    title: "bKash payments & refunds",
-    desc: "Secure checkout with automatic refunds when you cancel 1+ hour before start time.",
+    title: "Instant confirmation",
+    desc: "Your slot is confirmed the moment you book — no payment step required.",
   },
   {
     icon: FileText,
     tint: "bg-indigo-50 text-indigo-600",
-    title: "Invoices & prescriptions",
-    desc: "PDF invoices after payment and PDF prescriptions after completed consultations, emailed instantly.",
+    title: "Digital prescriptions",
+    desc: "Prescription PDFs are generated after completed consultations and shared with the patient.",
   },
 ];
 

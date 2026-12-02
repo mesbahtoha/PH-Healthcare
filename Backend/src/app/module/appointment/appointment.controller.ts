@@ -12,7 +12,10 @@ const bookAppointment = catchAsync(async (req: Request, res: Response) => {
 	sendResponse(res, {
 		statusCode: httpStatus.OK,
 		success: true,
-		message: "Appointment Payment Initiated Successfully",
+		message:
+			"paymentRequired" in result && result.paymentRequired === false
+				? "Appointment Confirmed Successfully"
+				: "Appointment Payment Initiated Successfully",
 		data: result,
 	});
 });

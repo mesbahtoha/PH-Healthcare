@@ -1,13 +1,15 @@
 "use client";
 
-import { useBookAppointment, usePayAppointment, usePublicDoctorProfile, useTodaysSchedules } from "@/hooks";
+import { useBookAppointment, usePublicDoctorProfile, useTodaysSchedules } from "@/hooks";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { getApiErrorMessage } from "@/lib/apiClient";
+import { FEATURES } from "@/lib/features";
 import { formatDateTime, formatMoney } from "@/utils";
+import { useRouter } from "next/navigation";
 import { use } from "react";
 
 export default function PatientDoctorDetailPage({
@@ -27,7 +29,7 @@ export default function PatientDoctorDetailPage({
     (schedRes as { data?: Record<string, unknown>[] })?.data ?? [];
 
   const { mutate: book, isPending: booking } = useBookAppointment();
-  const { mutate: pay } = usePayAppointment();
+  const router = useRouter();
 
   const handleBook = (scheduleId: string) => {
     book(
@@ -35,13 +37,20 @@ export default function PatientDoctorDetailPage({
       {
         onSuccess: (res) => {
           const url = (res as { data?: { paymentUrl?: string } })?.data?.paymentUrl;
-          if (url) {
-            toast.add({ title: "Redirecting to bKash", type: "success" });
+
+          if (FEATURES.payments && url) {
+            toast.add({ title: "Redirecting to payment", type: "success" });
             window.location.href = url;
-          } else {
-            toast.add({ title: "Booked — pay to confirm", type: "success" });
-            refetch();
+            return;
           }
+
+          toast.add({
+            title: "Appointment booked",
+            description: "Your slot is confirmed.",
+            type: "success",
+          });
+          refetch();
+          router.push("/patient/appointments");
         },
         onError: (err) =>
           toast.add({
@@ -89,7 +98,11 @@ export default function PatientDoctorDetailPage({
                 </p>
               </div>
               <Button disabled={booking} onClick={() => handleBook(s.id as string)}>
-                {booking ? "Booking..." : "Book & pay"}
+                {booking
+                  ? "Booking..."
+                  : FEATURES.payments
+                    ? "Book & pay"
+                    : "Book appointment"}
               </Button>
             </CardContent>
           </Card>

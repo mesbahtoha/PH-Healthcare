@@ -9,7 +9,7 @@ import HomeSteps from "@/components/modules/homepage/home-steps";
 export const metadata = {
   title: "PH Healthcare — Consult Doctors Online",
   description:
-    "Find verified doctors with today's availability, book slots, pay with bKash, and get digital prescriptions.",
+    "Find verified doctors with today's availability, book a slot instantly, and get digital prescriptions.",
 };
 
 export default function HomePage() {

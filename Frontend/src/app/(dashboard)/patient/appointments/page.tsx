@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Dialog } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/toast";
 import { getApiErrorMessage } from "@/lib/apiClient";
+import { FEATURES } from "@/lib/features";
 import { formatDateTime } from "@/utils";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -63,6 +64,7 @@ function AppointmentsInner() {
   const { mutate: pay, isPending: paying } = usePayAppointment();
 
   useEffect(() => {
+    if (!FEATURES.payments) return;
     if (payment === "success") toast.add({ title: "Payment successful", description: "Appointment confirmed. Invoice emailed.", type: "success" });
     if (payment === "failure") toast.add({ title: "Payment failed", description: "Try paying again.", type: "error" });
     if (payment === "cancel") toast.add({ title: "Payment cancelled", type: "error" });
@@ -109,7 +111,7 @@ function AppointmentsInner() {
                 <CardContent className="flex flex-col gap-3 py-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={String(appt.status)} />
-                    {paymentInfo?.status ? <Badge variant="muted">{String(paymentInfo.status)}</Badge> : null}
+                    {FEATURES.payments && paymentInfo?.status ? <Badge variant="muted">{String(paymentInfo.status)}</Badge> : null}
                     {appt.serialNumber ? <Badge variant="info">Serial #{String(appt.serialNumber)}</Badge> : null}
                   </div>
                   <div className="text-sm">
@@ -127,7 +129,7 @@ function AppointmentsInner() {
                     ) : null}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {String(appt.status) === "PENDING" && (
+                    {FEATURES.payments && String(appt.status) === "PENDING" && (
                       <Button
                         size="sm"
                         disabled={paying}

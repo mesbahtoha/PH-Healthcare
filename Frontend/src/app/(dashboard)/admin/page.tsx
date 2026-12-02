@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAdminAnalytics } from "@/hooks";
+import { FEATURES } from "@/lib/features";
 import { formatMoney } from "@/utils";
 import { CalendarCheck, Stethoscope, Users, Wallet } from "lucide-react";
 
@@ -31,8 +32,12 @@ export default function AdminDashboardPage() {
           <StatCard title="Total appointments" value={a.totalAppointments} icon={CalendarCheck} />
           <StatCard title="Completed" value={a.totalCompletedAppointments} icon={CalendarCheck} />
           <StatCard title="Cancelled" value={a.totalCancelledAppointments} icon={CalendarCheck} />
-          <StatCard title="Revenue" value={formatMoney(a.totalRevenue)} icon={Wallet} />
-          <StatCard title="Refunded" value={formatMoney(a.totalRefunded)} icon={Wallet} />
+          {FEATURES.payments && (
+            <>
+              <StatCard title="Revenue" value={formatMoney(a.totalRevenue)} icon={Wallet} />
+              <StatCard title="Refunded" value={formatMoney(a.totalRefunded)} icon={Wallet} />
+            </>
+          )}
         </div>
       )}
     </div>

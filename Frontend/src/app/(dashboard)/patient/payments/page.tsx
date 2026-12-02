@@ -7,6 +7,7 @@ import { DataPagination } from "@/components/shared/data-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { TableSkeleton } from "@/components/shared/table-skeleton";
 import { PageHeader } from "@/components/shared/page-header";
+import { FEATURES } from "@/lib/features";
 import { formatDateTime, formatMoney } from "@/utils";
 import { useState } from "react";
 
@@ -16,6 +17,18 @@ export default function PatientPaymentsPage() {
   const payload = data as { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } };
   const payments = payload?.data ?? [];
   const meta = payload?.meta;
+
+  if (!FEATURES.payments) {
+    return (
+      <div className="flex flex-col gap-6 p-4 md:p-6">
+        <PageHeader title="Payments" description="Payments are currently disabled." />
+        <EmptyState
+          title="Payments are disabled"
+          description="Booking is free right now. This section will be enabled later."
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6">

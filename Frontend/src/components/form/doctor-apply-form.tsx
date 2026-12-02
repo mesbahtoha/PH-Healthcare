@@ -39,6 +39,7 @@ import {
 import { formatFileSize } from "@/utils";
 import { DoctorApplicationData } from "@/types";
 import { useApplyAsDoctor } from "@/hooks";
+import { FEATURES } from "@/lib/features";
 import { toast } from "../ui/toast";
 import { Spinner } from "../ui/spinner";
 
@@ -137,13 +138,21 @@ export default function DoctorApplyForm() {
 
             toast.add({
               title: "Application Submitted",
-              description: "Please verify your account",
+              description: FEATURES.emailVerification
+                ? "Please verify your account"
+                : "An admin will review your application shortly. You can log in after approval.",
               type: "success",
             });
-            const params = new URLSearchParams({
-              email: doctorData.user.email,
-            });
-            router.push(`/apply/verify-account?${params.toString()}`);
+
+            if (FEATURES.emailVerification) {
+              const params = new URLSearchParams({
+                email: doctorData.user.email,
+              });
+              router.push(`/apply/verify-account?${params.toString()}`);
+              return;
+            }
+
+            router.push("/login");
           },
           onError: (err) => {
             toast.add({

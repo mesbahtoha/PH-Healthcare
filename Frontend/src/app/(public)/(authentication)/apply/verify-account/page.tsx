@@ -1,10 +1,16 @@
 import Logo from "@/assets/svg/Logo";
 import VerifyAccountForm from "@/components/form/verify-account-form";
+import { FEATURES } from "@/lib/features";
 
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 export default function VerifyDoctorAccountPage() {
+  if (!FEATURES.emailVerification) {
+    redirect("/login");
+  }
+
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
       <div className="flex flex-col gap-4 p-6 md:p-10">

@@ -1,17 +1,17 @@
 # PH Healthcare — Backend
 
-Express 5 + TypeScript + Prisma 7 REST API for the PH Healthcare demo.
+Express 5 + TypeScript + Prisma 7 REST API for PH Healthcare.
 
-See the [repository README](../README.md) for the full setup, demo accounts,
-seeding and Vercel deployment instructions.
+See the [repository README](../README.md) for full setup instructions, seeded
+accounts, feature switches and Vercel deployment steps.
 
 ## Quick start
 
 ```bash
 npm install
-cp .env.example .env      # set DATABASE_URL
+cp .env.example .env      # set DATABASE_URL and other secrets
 npx prisma migrate deploy
-npm run seed              # optional demo data
+npm run seed              # optional sample accounts and data
 npm run dev               # http://localhost:5000
 ```
 
@@ -23,7 +23,7 @@ npm run dev               # http://localhost:5000
 | `npm run build` | `prisma generate` + `tsup` bundle into `dist/` |
 | `npm run vercel-build` | `prisma migrate deploy` + generate + bundle (used by Vercel) |
 | `npm run start` | Run the bundled server |
-| `npm run seed` | Create/refresh idempotent demo users, doctors, schedules, appointments and payments |
+| `npm run seed` | Create/refresh seeded accounts, doctors, schedules, appointments and prescriptions |
 
 ## API areas
 
@@ -34,8 +34,15 @@ npm run dev               # http://localhost:5000
 - `GET/POST/PATCH /api/v1/appointment/*` — booking, cancellation, status flow
 - `GET  /api/v1/payment/*` — bKash payments
 - `GET/POST /api/v1/prescription/*` — prescription PDFs
-- `GET  /api/v1/analytics/*` — admin/doctor/patient dashboards
-- `POST /api/v1/demo/seed` — protected demo seeding (`x-demo-seed-secret`)
+- `GET  /api/v1/analytics/*` — admin/doctor/patient dashboard data
+- `POST /api/v1/seed` — protected sample-data seeding (`x-seed-secret` header)
+
+## Feature switches
+
+| Variable | Default | Effect |
+| -------- | ------- | ------ |
+| `EMAIL_VERIFICATION_ENABLED` | `false` | When false, registration is auto-verified and login is immediate. |
+| `PAYMENTS_ENABLED` | `false` | When false, booking confirms instantly without bKash. |
 
 ## Vercel
 

@@ -24,7 +24,7 @@ export default function HomeCta() {
             </h2>
             <p className="text-base leading-relaxed text-indigo-100">
               Create a free patient account, pick an open slot for today, and
-              pay securely with bKash. Doctors: apply in minutes and start
+              get instant confirmation. Doctors: apply in minutes and start
               consulting after approval.
             </p>
             <div className="flex flex-wrap justify-center gap-3">

@@ -20,6 +20,7 @@ import { Spinner } from "../ui/spinner";
 import Link from "next/link";
 import GoogleLoginComponent from "../modules/google-login/GoogleLogin";
 import { getApiErrorMessage } from "@/lib/apiClient";
+import { FEATURES } from "@/lib/features";
 
 const dashboardByRole: Record<string, string> = {
   SUPER_ADMIN: "/admin",
@@ -124,12 +125,14 @@ export default function LoginForm() {
                 <Field data-invalid={isInvalid}>
                   <div className="flex items-center justify-between">
                     <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                    <Link
-                      href="/forgot-password"
-                      className="text-xs text-muted-foreground underline underline-offset-4 hover:text-primary"
-                    >
-                      Forgot password?
-                    </Link>
+                    {FEATURES.emailVerification && (
+                      <Link
+                        href="/forgot-password"
+                        className="text-xs text-muted-foreground underline underline-offset-4 hover:text-primary"
+                      >
+                        Forgot password?
+                      </Link>
+                    )}
                   </div>
                   <div className="relative">
                     <Input
@@ -173,9 +176,12 @@ export default function LoginForm() {
         </FieldGroup>
       </form>
 
-      <FieldSeparator>Or continue with</FieldSeparator>
-
-      <GoogleLoginComponent />
+      {FEATURES.googleLogin && (
+        <>
+          <FieldSeparator>Or continue with</FieldSeparator>
+          <GoogleLoginComponent />
+        </>
+      )}
 
       <div className="text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}

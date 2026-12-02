@@ -1,4 +1,5 @@
 import Logo from "@/assets/svg/Logo";
+import { FEATURES } from "@/lib/features";
 import Link from "next/link";
 
 export default function Footer() {
@@ -11,8 +12,8 @@ export default function Footer() {
             <span className="font-semibold">PH Healthcare</span>
           </div>
           <p className="text-sm text-muted-foreground">
-            Online consultations with verified doctors. Book today&apos;s slots,
-            pay securely with bKash, and receive digital prescriptions.
+            Online consultations with verified doctors. Book today&apos;s slots
+            and receive digital prescriptions.
           </p>
         </div>
         <div>
@@ -28,14 +29,16 @@ export default function Footer() {
           <div className="flex flex-col gap-2 text-sm text-muted-foreground">
             <Link href="/login" className="hover:text-foreground">Login</Link>
             <Link href="/register" className="hover:text-foreground">Register</Link>
-            <Link href="/forgot-password" className="hover:text-foreground">Forgot password</Link>
+            {FEATURES.emailVerification && (
+              <Link href="/forgot-password" className="hover:text-foreground">Forgot password</Link>
+            )}
           </div>
         </div>
         <div>
           <p className="mb-3 text-sm font-semibold">How it works</p>
           <div className="flex flex-col gap-2 text-sm text-muted-foreground">
             <span>1. Find an available doctor today</span>
-            <span>2. Book a slot and pay with bKash</span>
+            <span>2. Book a slot for today</span>
             <span>3. Join via meet link & get prescription</span>
           </div>
         </div>

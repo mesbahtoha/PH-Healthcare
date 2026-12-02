@@ -46,5 +46,7 @@ export default {
 	bkash_app_secret: process.env.BKASH_APP_SECRET!,
 	bkash_callback_url: process.env.BKASH_CALLBACK_URL!,
 	cron_secret: process.env.CRON_SECRET,
-	demo_seed_secret: process.env.DEMO_SEED_SECRET,
+	seed_secret: process.env.SEED_SECRET || process.env.DEMO_SEED_SECRET,
+	email_verification_enabled: process.env.EMAIL_VERIFICATION_ENABLED === "true",
+	payments_enabled: process.env.PAYMENTS_ENABLED === "true",
 };

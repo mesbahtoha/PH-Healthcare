@@ -1,46 +1,105 @@
-# PH Healthcare — Full Stack HMS Demo
+# PH Healthcare
 
-A healthcare management system for online doctor consultations: patients browse
-verified doctors, book a same-day slot, pay with bKash, and receive digital
-prescriptions. Doctors manage schedules and appointments, and admins review
-doctor applications and monitor platform activity.
+A full-stack healthcare management system for online doctor consultations.
+Patients find verified doctors, book a same-day slot, join a video consultation,
+and receive a digital prescription. Doctors publish schedules and manage
+appointments, while admins review doctor applications and monitor the platform.
 
-This repository contains **both** apps:
+The repository contains both applications:
 
-| Folder      | App                        | Stack                                              |
-| ----------- | -------------------------- | -------------------------------------------------- |
-| `Backend/`  | REST API + serverless fn   | Node.js, Express 5, TypeScript, Prisma 7, PostgreSQL |
-| `Frontend/` | Web app                    | Next.js 16 (App Router), React 19, Tailwind CSS 4  |
-
-> **Demo data is included.** The seeded accounts below are for showcasing only.
-> Change every password before you use this with real data.
+| Folder      | Application                  | Stack                                                |
+| ----------- | ---------------------------- | ---------------------------------------------------- |
+| `Backend/`  | REST API + Vercel functions  | Node.js, Express 5, TypeScript, Prisma 7, PostgreSQL |
+| `Frontend/` | Web application              | Next.js 16, React 19, Tailwind CSS 4                 |
 
 ---
 
-## Demo login credentials
+## Seeded accounts
 
-| Role        | Email                         | Password       |
-| ----------- | ----------------------------- | -------------- |
-| Super Admin | `superadmin@phhealthcare.com` | `Admin@12345`  |
-| Admin       | `admin@phhealthcare.com`      | `Admin@12345`  |
-| Doctor      | `doctor1@phhealthcare.com`    | `Doctor@12345` |
-| Patient     | `patient@phhealthcare.com`    | `Patient@12345` |
+Run `npm run seed` inside `Backend/` to create these accounts and the sample
+doctors, schedules, appointments and prescriptions.
 
-Other demo doctors use `doctor2@…` through `doctor6@phhealthcare.com`
-(password `Doctor@12345`). Additional demo patients use
-`patient1@…` through `patient5@phhealthcare.com` (password `Patient@12345`).
+### Super Admin and Admin
 
-The demo seeder creates:
+| Role        | Email                         | Password      | Notes                                  |
+| ----------- | ----------------------------- | ------------- | -------------------------------------- |
+| SUPER_ADMIN | `superadmin@phhealthcare.com` | `Admin@12345` | Full access, can manage other admins   |
+| ADMIN       | `admin@phhealthcare.com`      | `Admin@12345` | Manages doctors, patients and bookings |
 
-- 1 super admin, 1 admin
-- 6 approved doctors, 1 pending application, 1 rejected application
-- 6 patients
-- Today + tomorrow schedules for every approved doctor, plus a draft schedule
-- Appointments in every status (`PENDING`, `CONFIRMED`, `ONGOING`, `COMPLETED`,
-  `CANCELLED`) with matching bKash-style payments (`PAID`, `UNPAID`, `REFUNDED`)
+### Doctors
 
-All of it is idempotent: running the seeder again fills in missing records
-instead of duplicating them.
+All approved doctors can log in immediately.
+
+| Role   | Email                       | Password       | Name                 | Specialization    |
+| ------ | --------------------------- | -------------- | -------------------- | ----------------- |
+| DOCTOR | `doctor1@phhealthcare.com`  | `Doctor@12345` | Dr. Ayesha Rahman    | Cardiology        |
+| DOCTOR | `doctor2@phhealthcare.com`  | `Doctor@12345` | Dr. Tanvir Ahmed     | Neurology         |
+| DOCTOR | `doctor3@phhealthcare.com`  | `Doctor@12345` | Dr. Farhana Islam    | Dermatology       |
+| DOCTOR | `doctor4@phhealthcare.com`  | `Doctor@12345` | Dr. Mahmudul Hasan   | Orthopedics       |
+| DOCTOR | `doctor5@phhealthcare.com`  | `Doctor@12345` | Dr. Nusrat Jahan     | Pediatrics        |
+| DOCTOR | `doctor6@phhealthcare.com`  | `Doctor@12345` | Dr. Imran Kabir      | Internal Medicine |
+
+Application accounts:
+
+| Role           | Email                          | Password       | Status   | Can log in?                       |
+| -------------- | ------------------------------ | -------------- | -------- | --------------------------------- |
+| DOCTOR         | `pendingdoctor@phhealthcare.com` | `Doctor@12345` | PENDING  | No, until an admin approves       |
+| DOCTOR         | `rejecteddoctor@phhealthcare.com`| `Doctor@12345` | REJECTED | No                                |
+
+### Patients
+
+| Role    | Email                          | Password        |
+| ------- | ------------------------------ | --------------- |
+| PATIENT | `patient@phhealthcare.com`     | `Patient@12345` |
+| PATIENT | `patient1@phhealthcare.com`    | `Patient@12345` |
+| PATIENT | `patient2@phhealthcare.com`    | `Patient@12345` |
+| PATIENT | `patient3@phhealthcare.com`    | `Patient@12345` |
+| PATIENT | `patient4@phhealthcare.com`    | `Patient@12345` |
+| PATIENT | `patient5@phhealthcare.com`    | `Patient@12345` |
+
+### Accounts created by the local server bootstrap
+
+These are created by `src/server.ts` when you run `npm run dev` (not by
+`npm run seed`, and not on Vercel):
+
+| Role        | Email                    | Password            |
+| ----------- | ------------------------ | ------------------- |
+| SUPER_ADMIN | `superadmin1@gmail.com`  | `Super@admin1`      |
+| ADMIN       | `testeradmin@gmail.com`  | `Tester@admin12345` |
+| DOCTOR      | `testerdoctor@gmail.com` | `Tester@doctor12345`|
+
+---
+
+## Roles and permissions
+
+| Role        | What the account can do                                                                 |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| SUPER_ADMIN | Full platform access. Manage admins and super admins, plus everything an admin can do.   |
+| ADMIN       | Approve or reject doctor applications, manage doctors and patients, schedules, bookings.  |
+| DOCTOR      | Publish daily schedules, view appointments, update visit status, write prescriptions.    |
+| PATIENT     | Browse doctors, book a slot, view/cancel appointments, view prescriptions, edit profile. |
+
+Doctor accounts must be approved by an admin before they can log in. Pending and
+rejected doctor accounts are intentionally blocked.
+
+---
+
+## Current feature switches
+
+The following features are hidden for now and can be enabled later with
+environment variables. No component rewrites are needed.
+
+| Feature                | Backend variable                  | Frontend variable                          | Default |
+| ---------------------- | --------------------------------- | ------------------------------------------ | ------- |
+| Email OTP verification | `EMAIL_VERIFICATION_ENABLED=false`| `NEXT_PUBLIC_EMAIL_VERIFICATION_ENABLED=false` | Off     |
+| bKash payments         | `PAYMENTS_ENABLED=false`          | `NEXT_PUBLIC_PAYMENTS_ENABLED=false`       | Off     |
+| Google sign-in         | —                                 | `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED=false`   | Off     |
+
+While email verification is off, new patient accounts are created already
+verified and registration signs the user in immediately. While payments are off,
+booking confirms the appointment instantly and assigns the next serial number
+without a payment step. The OTP and bKash code remains in place, so setting the
+flags to `true` restores the original flows.
 
 ---
 
@@ -52,25 +111,20 @@ instead of duplicating them.
 cd Backend
 npm install
 
-# Create your env file and set DATABASE_URL to a Postgres/Neon database
+# Create your environment file and set DATABASE_URL
 cp .env.example .env
 
-# Create the tables (first time) / apply pending migrations
+# Apply database migrations
 npx prisma migrate deploy
 
-# (optional, recommended) create the demo accounts and appointments
+# Create the seeded accounts and sample data
 npm run seed
 
+# Start the API on http://localhost:5000
 npm run dev
 ```
 
-The API starts on <http://localhost:5000>. Health check:
-
-```bash
-curl http://localhost:5000/
-```
-
-> On Windows PowerShell use `Copy-Item .env.example .env` instead of `cp`.
+PowerShell users can run `Copy-Item .env.example .env` instead of `cp`.
 
 ### 2. Frontend
 
@@ -86,81 +140,110 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The app starts on <http://localhost:3000>.
+The web application starts on <http://localhost:3000>.
+
+If ports are already in use, start the API with a different `PORT` in
+`Backend/.env` and point `NEXT_PUBLIC_API_BASE_URL` at the same port. The
+frontend can be started with `npm run dev -- -p 3001`.
+
+---
+
+## Environment variables
+
+### Backend
+
+> On Vercel, do not import `NODE_ENV=development` or `PORT` from a local env
+> file. Vercel sets `NODE_ENV=production` automatically and manages the port.
+
+| Variable | Purpose |
+| -------- | ------- |
+| `DATABASE_URL` | PostgreSQL / Neon connection string. Use the pooled string on Vercel. |
+| `JWT_ACCESS_SECRET` | Access-token signing key. |
+| `JWT_REFRESH_SECRET` | Refresh-token signing key. |
+| `JWT_ACCESS_EXPIRES_IN` | Access-token lifetime, for example `1d`. |
+| `JWT_REFRESH_EXPIRES_IN` | Refresh-token lifetime, for example `7d`. |
+| `BCRYPT_SALT_ROUNDS` | Password hashing cost. |
+| `BACKEND_URL` | Public URL of the API. |
+| `FRONTEND_URL` | Public URL of the web application. Used for CORS. |
+| `FRONTEND_URLS` | Optional comma-separated list of allowed origins. |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID. |
+| `REDIS_USER`, `REDIS_PASSWORD`, `REDIS_HOST`, `REDIS_PORT` | Redis for OTP and password-reset flows. |
+| `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_SENDER` | Outgoing email credentials. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | File and prescription uploads. |
+| `BKASH_BASE_URL`, `BKASH_USERNAME`, `BKASH_PASSWORD`, `BKASH_APP_KEY`, `BKASH_APP_SECRET` | bKash sandbox credentials. |
+| `BKASH_CALLBACK_URL` | Public API callback URL, for example `https://api.example.com/api/v1`. |
+| `CRON_SECRET` | Protects the scheduled cleanup endpoint. |
+| `SEED_SECRET` | Protects the sample-data seeding endpoint. |
+| `EMAIL_VERIFICATION_ENABLED` | Set to `true` to restore OTP email verification. |
+| `PAYMENTS_ENABLED` | Set to `true` to restore bKash payments. |
+
+### Frontend
+
+| Variable | Purpose |
+| -------- | ------- |
+| `NEXT_PUBLIC_API_BASE_URL` | Backend API base URL, for example `https://api.example.com/api/v1`. |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID. |
+| `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED` | Set to `true` to show the Google sign-in button. |
+| `NEXT_PUBLIC_EMAIL_VERIFICATION_ENABLED` | Set to `true` to show OTP verification pages. |
+| `NEXT_PUBLIC_PAYMENTS_ENABLED` | Set to `true` to enable bKash payment UI. |
+
+> `NEXT_PUBLIC_*` values are embedded at build time. Redeploy the frontend after
+> changing any of them.
+
+---
+
+## API overview
+
+Base URL: `http://localhost:5000/api/v1`
+
+- `auth` — register, login, refresh, profile, password management.
+- `doctor/public/*` — public doctor discovery and details.
+- `doctor/*` — doctor applications, approvals, profile updates.
+- `schedule/*` — create, publish and manage daily schedules.
+- `appointment/*` — booking, cancellation, status transitions.
+- `payment/*` — bKash payment records.
+- `prescription/*` — create and fetch prescription PDFs.
+- `analytics/*` — admin, doctor and patient dashboard counts.
+- `user/*` — patient/admin listings, account status, profile.
+- `POST /api/v1/seed` — protected sample-data seeding.
 
 ---
 
 ## Deploying to Vercel
 
-Create **two Vercel projects** from the same GitHub repository — one for the
-API and one for the web app. Vercel supports monorepos by setting a project's
-**Root Directory**.
+Create two Vercel projects from the same repository.
 
-### 1. Backend project
+### Backend project
 
-1. Vercel → **Add New → Project** → import `mesbahtoha/PH-Healthcare`.
+1. Vercel → Add New → Project → import this repository.
 2. Set **Root Directory** to `Backend`.
-3. Framework preset: **Other** (Vercel reads `Backend/vercel.json`).
-4. Add the environment variables below, then **Deploy**.
-
-`Backend/vercel.json` already:
-
-- builds the app with `npm run vercel-build`
-  (`prisma migrate deploy && prisma generate && tsup`),
-- bundles everything into `dist/index.js` and exposes it through `api/index.js`,
-- rewrites every path to the API function,
-- schedules the unverified-doctor cleanup cron job.
-
-Required backend environment variables:
-
-| Variable | Notes |
-| -------- | ----- |
-| `DATABASE_URL` | Postgres/Neon connection string. Use the **pooled** connection string on Vercel. |
-| `JWT_ACCESS_SECRET` | Long random string. |
-| `JWT_REFRESH_SECRET` | A different long random string. |
-| `JWT_ACCESS_EXPIRES_IN` | e.g. `1d` |
-| `JWT_REFRESH_EXPIRES_IN` | e.g. `7d` |
-| `BCRYPT_SALT_ROUNDS` | e.g. `10` |
-| `BACKEND_URL` | `https://<your-backend>.vercel.app` |
-| `FRONTEND_URL` | `https://<your-frontend>.vercel.app` (or comma-separated `FRONTEND_URLS`) |
-| `GOOGLE_CLIENT_ID` | Optional, for Google sign-in. |
-| `REDIS_USER`, `REDIS_PASSWORD`, `REDIS_HOST`, `REDIS_PORT` | Needed for OTP registration and password reset. |
-| `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_SENDER` | Needed for verification/welcome emails. |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Needed for uploads and prescription PDFs. |
-| `BKASH_BASE_URL`, `BKASH_USERNAME`, `BKASH_PASSWORD`, `BKASH_APP_KEY`, `BKASH_APP_SECRET` | bKash sandbox credentials. |
-| `BKASH_CALLBACK_URL` | `https://<your-backend>.vercel.app/api/v1` |
-| `CRON_SECRET` | Random string. Vercel sends it automatically to the cron route. |
-| `DEMO_SEED_SECRET` | Random string that unlocks the demo seeding endpoint. |
-
-### 2. Frontend project
-
-1. Vercel → **Add New → Project** → import the same repository again.
-2. Set **Root Directory** to `Frontend`.
-3. Framework preset: **Next.js** (auto-detected).
-4. Add:
-
-| Variable | Value |
-| -------- | ----- |
-| `NEXT_PUBLIC_API_BASE_URL` | `https://<your-backend>.vercel.app/api/v1` |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Same Google client ID as the backend (optional). |
-
+3. Framework preset: **Other**.
+4. Add the backend environment variables above.
 5. Deploy.
 
-`NEXT_PUBLIC_*` values are baked in at build time, so **redeploy the frontend
-after changing `NEXT_PUBLIC_API_BASE_URL`**.
+`Backend/vercel.json` builds with `npm run vercel-build`, which runs
+`prisma migrate deploy`, generates the Prisma client and bundles the API into
+`dist/index.js`. Every request is routed through `api/index.js`.
 
-### 3. After the first deploy (important order)
+### Frontend project
 
-1. **Wait for the backend build to finish.** It runs `prisma migrate deploy`
-   automatically, so the production database gets every table.
-2. **Point the backend at the frontend domain.** Set `FRONTEND_URL` (or
-   `FRONTEND_URLS`) to the deployed frontend URL and redeploy the backend.
-   CORS and the bKash redirect use this value.
-3. **Seed the demo data** (one time):
+1. Import the same repository again.
+2. Set **Root Directory** to `Frontend`.
+3. Framework preset: **Next.js**.
+4. Add `NEXT_PUBLIC_API_BASE_URL` pointing at the backend, for example
+   `https://your-backend.vercel.app/api/v1`.
+5. Add the other `NEXT_PUBLIC_*` variables as needed.
+6. Deploy.
+
+### After the first deployment
+
+1. Wait for the backend deployment to finish. Migrations run automatically.
+2. Set the backend's `FRONTEND_URL` to the deployed frontend URL and redeploy.
+3. Seed the sample accounts and data once:
 
    ```bash
-   curl -X POST https://<your-backend>.vercel.app/api/v1/demo/seed \
-     -H "x-demo-seed-secret: <your DEMO_SEED_SECRET>"
+   curl -X POST https://your-backend.vercel.app/api/v1/seed \
+     -H "x-seed-secret: YOUR_SEED_SECRET"
    ```
 
    You can also run it locally against the production database:
@@ -170,27 +253,11 @@ after changing `NEXT_PUBLIC_API_BASE_URL`**.
    DATABASE_URL="<production DATABASE_URL>" npm run seed
    ```
 
-   The endpoint is disabled unless `DEMO_SEED_SECRET` is set, and it requires
-   the matching header. After seeding you can remove the env var and redeploy
-   to disable the endpoint completely.
-4. **Check the API**:
-
-   ```bash
-   curl https://<your-backend>.vercel.app/
-   ```
-
-5. **Log in** on the frontend with one of the demo accounts above.
-6. **Google sign-in (optional):** in Google Cloud Console → OAuth client, add
-   your frontend domain (and `http://localhost:3000`) under *Authorized
-   JavaScript origins*. The backend only needs the matching `GOOGLE_CLIENT_ID`.
-7. **bKash (optional):** set `BKASH_CALLBACK_URL` to
-   `https://<your-backend>.vercel.app/api/v1` in the bKash sandbox dashboard.
-8. **Cron:** `vercel.json` schedules the cleanup job daily at 00:00 UTC. Vercel
-   adds `Authorization: Bearer <CRON_SECRET>` automatically.
-
-> Vercel sets `NODE_ENV=production` for deployments automatically. The backend
-> then issues `Secure; SameSite=None` auth cookies, which is what lets the
-> frontend and backend work on different `*.vercel.app` domains.
+4. Open the frontend and log in with any seeded account listed above.
+5. For Google sign-in later, add the frontend domain to the OAuth client's
+   Authorized JavaScript origins.
+6. For bKash later, set `BKASH_CALLBACK_URL` to
+   `https://your-backend.vercel.app/api/v1` and enable the payment flags.
 
 ---
 
@@ -199,19 +266,20 @@ after changing `NEXT_PUBLIC_API_BASE_URL`**.
 ### Backend (`cd Backend`)
 
 ```bash
-npm run dev            # local dev server (tsx watch)
-npm run build          # prisma generate + tsup bundle
-npm run start          # run the built server
-npm run seed           # create/refresh demo data
-npx prisma migrate dev # create + apply a migration locally
-npx prisma migrate deploy # apply migrations to the target DATABASE_URL
-npx prisma studio      # browse the database
+npm run dev             # local development server
+npm run build           # Prisma generate + bundle
+npm run vercel-build    # migrate + generate + bundle (used by Vercel)
+npm run start           # run the built server
+npm run seed            # create or refresh sample data
+npx prisma migrate dev  # create and apply a migration locally
+npx prisma migrate deploy # apply migrations to the configured database
+npx prisma studio       # browse the database
 ```
 
 ### Frontend (`cd Frontend`)
 
 ```bash
-npm run dev     # Next.js dev server
+npm run dev     # development server
 npm run build   # production build
 npm run start   # serve the production build
 npm run lint    # Biome checks
@@ -221,29 +289,30 @@ npm run lint    # Biome checks
 
 ## Project structure
 
-```
+```text
 PH-Healthcare/
 ├── Backend/
-│   ├── api/index.js            # Vercel function entry → dist/index.js
+│   ├── api/index.js            # Vercel function entry
 │   ├── prisma/
-│   │   ├── schema/             # split Prisma schema
+│   │   ├── schema/             # Prisma models
 │   │   └── migrations/
-│   ├── public/                 # static output dir required by vercel.json
+│   ├── public/                 # static output directory for Vercel
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── module/         # auth, doctor, patient, schedule, appointment, payment, prescription, analytics, user
+│   │   │   ├── module/         # auth, doctor, schedule, appointment, payment, prescription, analytics, user
 │   │   │   ├── lib/            # prisma, redis, cloudinary, nodemailer, bKash, cron
 │   │   │   ├── middleware/
-│   │   │   └── utils/demo-seed.ts
-│   │   ├── app.ts              # express app
-│   │   ├── index.ts            # Vercel/serverless export
-│   │   └── server.ts           # long-running server bootstrap
+│   │   │   └── utils/          # seed data and helpers
+│   │   ├── app.ts
+│   │   ├── index.ts
+│   │   └── server.ts
 │   └── vercel.json
 └── Frontend/
-    ├── src/app/                # Next.js App Router pages
-    ├── src/api/                # API client functions
+    ├── src/app/                # Next.js routes
+    ├── src/api/                # API clients
     ├── src/hooks/              # TanStack Query hooks
     ├── src/components/
+    ├── src/lib/features.ts     # feature switches
     └── vercel.json
 ```
 
@@ -251,12 +320,9 @@ PH-Healthcare/
 
 ## Security notes
 
-- Never commit `.env` / `.env.local`. They are git-ignored. `Backend/.env.example`
-  contains placeholders only.
-- Rotate the JWT secrets, database password, Redis password, SMTP app password,
-  Cloudinary keys and bKash keys before using real data.
-- The demo seeder only creates `@phhealthcare.com` accounts; delete them before
-  going to production.
-- The original standalone Frontend Git history was preserved locally as
-  `Frontend/.git-local-backup/` when it was folded into this monorepo. It is
-  git-ignored and safe to delete.
+- Never commit `.env` or `.env.local`. They are ignored by Git.
+- Replace the sample passwords and rotate every secret before using real data.
+- Delete the seeded `@phhealthcare.com` accounts before going live.
+- Remove `SEED_SECRET` from the deployment after seeding to disable the seeding
+  endpoint.
+- Use long random values for JWT secrets, `CRON_SECRET` and `SEED_SECRET`.

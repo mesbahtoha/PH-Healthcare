@@ -18,6 +18,7 @@ import GoogleLoginComponent from "../modules/google-login/GoogleLogin";
 import { patientRegistrationSchema } from "@/validation";
 import z from "zod";
 import { useRegistration } from "@/hooks";
+import { FEATURES } from "@/lib/features";
 import { toast } from "../ui/toast";
 import { Spinner } from "../ui/spinner";
 
@@ -56,25 +57,38 @@ export function RegisterForm() {
 
       registration(registrationData, {
         onSuccess: (res) => {
-          if (!res.success) {
+          if (!(res as { success?: boolean }).success) {
             toast.add({
               title: "Server Failure",
               description: "Something went wrong. Please try again",
               type: "error",
             });
+            return;
+          }
+
+          if (FEATURES.emailVerification) {
+            toast.add({
+              title: "Registration Successful",
+              description: "Please verify your account",
+              type: "success",
+            });
+            const params = new URLSearchParams({
+              email: registrationData.email,
+            });
+            router.push(`/register/verify-account?${params.toString()}`);
+            return;
           }
 
           toast.add({
-            title: "Registration Successful",
-            description: "Please verify your account",
+            title: "Account created",
+            description: "Welcome to PH Healthcare",
             type: "success",
           });
-          const params = new URLSearchParams({ email: registrationData.email });
-          router.push(`/register/verify-account?${params.toString()}`);
+          router.push("/patient");
         },
         onError: (err) => {
           toast.add({
-            title: "Authorization failure",
+            title: "Registration failed",
             description:
               err.message || "Something went wrong. Please try again",
             type: "error",
@@ -276,9 +290,12 @@ export function RegisterForm() {
         </FieldGroup>
       </form>
 
-      <FieldSeparator>Or continue with</FieldSeparator>
-
-      <GoogleLoginComponent />
+      {FEATURES.googleLogin && (
+        <>
+          <FieldSeparator>Or continue with</FieldSeparator>
+          <GoogleLoginComponent />
+        </>
+      )}
 
       <div className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}

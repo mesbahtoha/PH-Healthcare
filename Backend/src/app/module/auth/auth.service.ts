@@ -43,59 +43,132 @@ const registerPatient = async (payload: IRegisterPatientPayload) => {
 
 	const hashedPassword = await bcrypt.hash(password, 8);
 
-	const expirationSeconds = 5 * 60;
+	// Email verification is optional. While disabled, accounts are created
+	// already verified and the client receives tokens immediately, so sign-up
+	// never depends on Redis or SMTP. Flip EMAIL_VERIFICATION_ENABLED=true and
+	// the original OTP flow below takes over again.
+	if (config.email_verification_enabled) {
+		const expirationSeconds = 5 * 60;
 
-	const otpKey = `patient-registration-otp:${email}`;
-	const otpValue = crypto.randomInt(100000, 1000000).toString();
+		const otpKey = `patient-registration-otp:${email}`;
+		const otpValue = crypto.randomInt(100000, 1000000).toString();
 
-	await redisClient.set(otpKey, otpValue, {
-		expiration: {
-			type: "EX",
-			value: expirationSeconds,
-		},
-	});
-
-	const patientRegistrationKey = `patient-registration-data:${email}`;
-	const redisUserDataPayload = {
-		name,
-		email,
-		password: hashedPassword,
-		patient: patientData,
-	};
-
-	await redisClient.set(
-		patientRegistrationKey,
-		JSON.stringify(redisUserDataPayload),
-		{
+		await redisClient.set(otpKey, otpValue, {
 			expiration: {
 				type: "EX",
 				value: expirationSeconds,
 			},
+		});
+
+		const patientRegistrationKey = `patient-registration-data:${email}`;
+		const redisUserDataPayload = {
+			name,
+			email,
+			password: hashedPassword,
+			patient: patientData,
+		};
+
+		await redisClient.set(
+			patientRegistrationKey,
+			JSON.stringify(redisUserDataPayload),
+			{
+				expiration: {
+					type: "EX",
+					value: expirationSeconds,
+				},
+			},
+		);
+
+		const tempatePath = path.join(
+			process.cwd(),
+			"src/app/templates/registration-user-otp.ejs",
+		);
+
+		const templateData = {
+			name,
+			email,
+			otp: otpValue,
+			expirationMinutes: expirationSeconds / 60,
+		};
+
+		const html = await ejs.renderFile(tempatePath, templateData);
+
+		await transporter.sendMail({
+			from: config.email_sender,
+			to: email,
+			subject: "Email Verification",
+			html,
+		});
+
+		return null;
+	}
+
+	const createdUser = await prisma.user.create({
+		data: {
+			name,
+			email,
+			password: hashedPassword,
+			role: Role.PATIENT,
+			status: UserStatus.ACTIVE,
+			emailVerified: true,
+			patient: {
+				create: {
+					name,
+					email,
+					contactNumber: patientData?.contactNumber || "",
+				},
+			},
 		},
-	);
+		omit: { password: true },
+		include: { patient: true },
+	});
 
-	const tempatePath = path.join(
-		process.cwd(),
-		"src/app/templates/registration-user-otp.ejs",
-	);
+	const { patient, ...user } = createdUser;
 
-	const templateData = {
-		name,
-		email,
-		otp: otpValue,
-		expirationMinutes: expirationSeconds / 60,
+	const jwtPayload = {
+		userId: user.id,
+		name: user.name,
+		email: user.email,
+		role: user.role,
 	};
 
-	const html = await ejs.renderFile(tempatePath, templateData);
+	const accessToken = jwtUtils.createToken(
+		jwtPayload,
+		config.jwt_access_secret,
+		config.jwt_access_expires_in as SignOptions,
+	);
 
-	await transporter.sendMail({
-		from: config.email_sender,
-		to: email,
-		subject: "Email Verification",
-		// text : `Your OTP is ${otp}`
-		// html: `<h1>Your OTP is ${otp}</h1>`
-		html,
-	});
+	const refreshToken = jwtUtils.createToken(
+		jwtPayload,
+		config.jwt_refresh_secret,
+		config.jwt_refresh_expires_in as SignOptions,
+	);
+
+	// Welcome mail is a nicety, never a reason for registration to fail.
+	void (async () => {
+		try {
+			const tempatePath = path.join(
+				process.cwd(),
+				"src/app/templates/patient-welcome-email.ejs",
+			);
+			const html = await ejs.renderFile(tempatePath, { name });
+			await transporter.sendMail({
+				from: config.email_sender,
+				to: email,
+				subject: "Welcome To PH Healthcare System",
+				html,
+			});
+		} catch (error) {
+			console.log("Welcome email could not be sent to", email, error);
+		}
+	})();
+
+	return {
+		user,
+		patient,
+		accessToken,
+		refreshToken,
+	};
 };
 
 const verifyPatientEmail = async (payload: IVerifyEmailPayload) => {
@@ -248,7 +321,19 @@ const loginUser = async (payload: ILoginUserPayload) => {
 	}
 
 	if (!user.emailVerified) {
-		throw new AppError(httpStatus.FORBIDDEN, "Email not verified. Please verify your email first.");
+		if (config.email_verification_enabled) {
+			throw new AppError(
+				httpStatus.FORBIDDEN,
+				"Email not verified. Please verify your email first.",
+			);
+		}
+
+		// Verification is disabled: promote existing unverified accounts so
+		// people who signed up before this change can still log in.
+		await prisma.user.update({
+			where: { id: user.id },
+			data: { emailVerified: true },
+		});
 	}
 
 	// Doctors must be approved by an admin before they can log in.

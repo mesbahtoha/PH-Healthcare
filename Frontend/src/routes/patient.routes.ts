@@ -1,3 +1,5 @@
+import { FEATURES } from "@/lib/features";
+
 const prefix = "/patient";
 
 export const patientRoutes = [
@@ -21,10 +23,14 @@ export const patientRoutes = [
         title: "My Appointments",
         url: `${prefix}/appointments`,
       },
-      {
-        title: "Payments",
-        url: `${prefix}/payments`,
-      },
+      ...(FEATURES.payments
+        ? [
+            {
+              title: "Payments",
+              url: `${prefix}/payments`,
+            },
+          ]
+        : []),
     ],
   },
   {

@@ -102,7 +102,40 @@ const bookAppointment = async (payload: IBookAppointmentPayload , user: RequestU
 			throw new AppError(httpStatus.BAD_REQUEST, "This Schedule Is Fully Booked");
 		}
 
-		if(!schedule.doctor.consultationFee){
+		if (!config.payments_enabled) {
+			// Payments are temporarily disabled: confirm the booking instantly,
+			// assign the next serial and consume one slot - no bKash round trip.
+			const alreadyBookedSlots =
+				schedule.totalSlots - schedule.availableSlots;
+			const serialNumber = alreadyBookedSlots + 1;
+			const joiningTime = addMinutes(
+				schedule.startDateTime,
+				(serialNumber - 1) * 20,
+			);
+
+			const appointment = await tx.apppointment.create({
+				data: {
+					status: AppointmentStatus.CONFIRMED,
+					patientId: patient.id,
+					doctorId: schedule.doctor.id,
+					scheduleId: schedule.id,
+					serialNumber,
+					joiningTime,
+				},
+			});
+
+			await tx.schedule.update({
+				where: { id: schedule.id },
+				data: { availableSlots: { decrement: 1 } },
+			});
+
+			return {
+				appointment,
+				paymentRequired: false,
+			};
+		}
+
+		if (!schedule.doctor.consultationFee) {
 			throw new AppError(
 				httpStatus.BAD_REQUEST,
 				"Doctor Has Not Set A Consultation Fee Yet",
@@ -168,6 +201,9 @@ const bookAppointment = async (payload: IBookAppointmentPayload , user: RequestU
 		return {
 			paymentUrl: bkashCreatePaymentResult.bkashURL,
 		};
+	}, {
+		maxWait: 10000,
+		timeout: 30000,
 	});
 
 	return transactionResult;
@@ -623,6 +659,9 @@ const cancelAppointment = async (payload: ICancelAppointmentPayload, user : Requ
 			appointment: updatedAppointment,
 			payment: newPaymentInfo,
 		};
+	}, {
+		maxWait: 10000,
+		timeout: 30000,
 	});
 
 	return transactionResult;

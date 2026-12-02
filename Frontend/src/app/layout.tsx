@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: "%s — PH Healthcare",
   },
   description:
-    "Find verified doctors with today's availability, book slots, pay with bKash, and get digital prescriptions.",
+    "Find verified doctors with today's availability, book a slot instantly, and get digital prescriptions.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

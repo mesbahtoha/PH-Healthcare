@@ -104,6 +104,7 @@ const applyAsDoctor = async (
 			// password: hashedPassword,
 			role: Role.DOCTOR,
 			needPasswordChange: true,
+			emailVerified: !config.email_verification_enabled,
 			doctor: {
 				create: {
 					name: payload.user.name,
@@ -125,38 +126,40 @@ const applyAsDoctor = async (
 	});
 
 
-	const expirationSeconds = 60 * 60
+	if (config.email_verification_enabled) {
+		const expirationSeconds = 60 * 60;
 
-	const otpKey = `doctor-application-otp:${payload.user.email}`
-	const otpValue = crypto.randomInt(100000, 1000000).toString();
+		const otpKey = `doctor-application-otp:${payload.user.email}`;
+		const otpValue = crypto.randomInt(100000, 1000000).toString();
 
-	await redisClient.set(otpKey, otpValue, {
-		expiration: {
-			type: "EX",
-			value: expirationSeconds,
-		},
-	});
+		await redisClient.set(otpKey, otpValue, {
+			expiration: {
+				type: "EX",
+				value: expirationSeconds,
+			},
+		});
 
-	const tempatePath = path.join(
-		process.cwd(),
-		"src/app/templates/registration-user-otp.ejs",
-	);
+		const tempatePath = path.join(
+			process.cwd(),
+			"src/app/templates/registration-user-otp.ejs",
+		);
 
-	const templateData = {
-		name: payload.user.name,
-		email: payload.user.email,
-		otp: otpValue,
-		expirationMinutes: expirationSeconds / 60,
-	};
+		const templateData = {
+			name: payload.user.name,
+			email: payload.user.email,
+			otp: otpValue,
+			expirationMinutes: expirationSeconds / 60,
+		};
 
-	const html = await ejs.renderFile(tempatePath, templateData);
+		const html = await ejs.renderFile(tempatePath, templateData);
 
-	await transporter.sendMail({
-		from: config.email_sender,
-		to: payload.user.email,
-		subject: "Doctor Application - Email Verification",
-		html,
-	});
+		await transporter.sendMail({
+			from: config.email_sender,
+			to: payload.user.email,
+			subject: "Doctor Application - Email Verification",
+			html,
+		});
+	}
 
 	return doctorApplication;
 };
@@ -276,6 +279,9 @@ const approveDoctor = async (payload: IApproveDoctorPayload, reviewer: RequestUs
 				reviewedAt: new Date(),
 			},
 		});
+	}, {
+		maxWait: 10000,
+		timeout: 30000,
 	});
 
 	const isApproved = verificationStatus === DoctorVerificationStatus.APPROVED;
@@ -297,14 +303,18 @@ const approveDoctor = async (payload: IApproveDoctorPayload, reviewer: RequestUs
 
 	const html = await ejs.renderFile(tempatePath, templateData);
 
-	await transporter.sendMail({
-		from: config.email_sender,
-		to: updatedDoctor.email,
-		subject: isApproved
-			? "Your Doctor Application Has Been Approved"
-			: "Your Doctor Application Has Been Rejected",
-		html,
-	});
+	void transporter
+		.sendMail({
+			from: config.email_sender,
+			to: updatedDoctor.email,
+			subject: isApproved
+				? "Your Doctor Application Has Been Approved"
+				: "Your Doctor Application Has Been Rejected",
+			html,
+		})
+		.catch((error) => {
+			console.log("Doctor decision email could not be sent", error);
+		});
 
 	return updatedDoctor
 

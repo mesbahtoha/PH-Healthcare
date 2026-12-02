@@ -2,6 +2,7 @@
 
 import { useAvailableDoctorsToday } from "@/hooks";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FEATURES } from "@/lib/features";
 import { formatMoney } from "@/utils";
 import { ArrowRight, ShieldCheck, Star, Wallet } from "lucide-react";
 import Link from "next/link";
@@ -96,17 +97,27 @@ export default function HeroLivePanel() {
             ))}
         </div>
 
-        <div className="mt-4 flex items-center gap-2 rounded-lg bg-indigo-50/70 p-3 text-sm">
-          <Wallet aria-hidden="true" className="h-4 w-4 shrink-0 text-indigo-600" />
-          <p className="text-slate-600">
-            <span className="font-semibold text-slate-900">bKash checkout</span>{" "}
-            with 1-hour refund protection
-          </p>
-        </div>
+        {FEATURES.payments ? (
+          <div className="mt-4 flex items-center gap-2 rounded-lg bg-indigo-50/70 p-3 text-sm">
+            <Wallet aria-hidden="true" className="h-4 w-4 shrink-0 text-indigo-600" />
+            <p className="text-slate-600">
+              <span className="font-semibold text-slate-900">bKash checkout</span>{" "}
+              with 1-hour refund protection
+            </p>
+          </div>
+        ) : (
+          <div className="mt-4 flex items-center gap-2 rounded-lg bg-emerald-50/70 p-3 text-sm">
+            <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-600" />
+            <p className="text-slate-600">
+              <span className="font-semibold text-slate-900">Instant booking</span>{" "}
+              — your slot is confirmed immediately.
+            </p>
+          </div>
+        )}
       </div>
 
-      {/* Floating rating card */}
-      <div className="absolute -bottom-6 -left-2 rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-soft motion-safe:animate-pulse motion-safe:[animation-duration:4000ms] sm:-left-6">
+      {/* Rating card — in normal flow so it never overlaps the panel above */}
+      <div className="relative mt-5 ml-2 w-fit rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-soft sm:ml-6">
         <div className="flex items-center">
           {["AR", "MK", "TN"].map((t, i) => (
             <span

@@ -2,6 +2,7 @@
 
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { ReactNode } from "react";
+import { FEATURES } from "@/lib/features";
 
 export default function GoogleAuthProvider({
   children,
@@ -10,7 +11,7 @@ export default function GoogleAuthProvider({
 }) {
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-  if (!clientId) {
+  if (!FEATURES.googleLogin || !clientId) {
     return <>{children}</>;
   }
 

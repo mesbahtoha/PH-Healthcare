@@ -96,45 +96,50 @@ app.get(
 	},
 );
 
-// One-time demo data seeding for showcase deployments. Disabled unless
-// DEMO_SEED_SECRET is configured, and always requires the matching secret.
+// One-time sample data seeding for showcase deployments. Disabled unless
+// SEED_SECRET is configured, and always requires the matching secret.
 // Run after `prisma migrate deploy`:
-//   curl -X POST https://<backend>/api/v1/demo/seed -H "x-demo-seed-secret: <secret>"
-app.post(
-	"/api/v1/demo/seed",
-	async (req: Request, res: Response, next: NextFunction) => {
-		try {
-			if (!config.demo_seed_secret) {
-				throw new AppError(
-					httpStatus.SERVICE_UNAVAILABLE,
-					"Demo seeding is disabled. Set DEMO_SEED_SECRET to enable it.",
-				);
-			}
-
-			const providedSecret =
-				req.headers["x-demo-seed-secret"] || req.query.secret;
-
-			if (providedSecret !== config.demo_seed_secret) {
-				throw new AppError(
-					httpStatus.UNAUTHORIZED,
-					"Invalid demo seed secret.",
-				);
-			}
-
-			const summary = await seedDemoData();
-
-			res.status(httpStatus.OK).json({
-				success: true,
-				message: "Demo data seeded successfully.",
-				data: summary,
-			});
-		} catch (error) {
-			next(error);
+//   curl -X POST https://<backend>/api/v1/seed -H "x-seed-secret: <secret>"
+const seedDataHandler = async (
+	req: Request,
+	res: Response,
+	next: NextFunction,
+) => {
+	try {
+		if (!config.seed_secret) {
+			throw new AppError(
+				httpStatus.SERVICE_UNAVAILABLE,
+				"Seeding is disabled. Set SEED_SECRET to enable it.",
+			);
 		}
-	},
-);
 
-app.get("/test", async (_req: Request, res: Response, _next: NextFunction) => {	res.status(httpStatus.OK).json({
+		const providedSecret =
+			req.headers["x-seed-secret"] ||
+			req.headers["x-demo-seed-secret"] ||
+			req.query.secret;
+
+		if (providedSecret !== config.seed_secret) {
+			throw new AppError(httpStatus.UNAUTHORIZED, "Invalid seed secret.");
+		}
+
+		const summary = await seedDemoData();
+
+		res.status(httpStatus.OK).json({
+			success: true,
+			message: "Sample data seeded successfully.",
+			data: summary,
+		});
+	} catch (error) {
+		next(error);
+	}
+};
+
+app.post("/api/v1/seed", seedDataHandler);
+// Backwards-compatible alias for deployments already using the old path.
+app.post("/api/v1/demo/seed", seedDataHandler);
+
+app.get("/test", async (_req: Request, res: Response, _next: NextFunction) => {
+	res.status(httpStatus.OK).json({
 		success: true,
 		message: "Welcome to PH Healthcare System Backend",
 		data: null,

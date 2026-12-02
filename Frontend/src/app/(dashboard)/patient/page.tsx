@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePatientAnalytics } from "@/hooks";
+import { FEATURES } from "@/lib/features";
 import { formatMoney } from "@/utils";
 import { CalendarCheck, CalendarX, CheckCircle, Wallet } from "lucide-react";
 
@@ -30,8 +31,12 @@ export default function PatientDashboardPage() {
           <StatCard title="Upcoming" value={a.upcomingAppointments} icon={CalendarCheck} />
           <StatCard title="Completed" value={a.completedAppointments} icon={CheckCircle} />
           <StatCard title="Cancelled" value={a.cancelledAppointments} icon={CalendarX} />
-          <StatCard title="Total spent" value={formatMoney(a.totalAmountSpent)} icon={Wallet} />
-          <StatCard title="Total refunded" value={formatMoney(a.totalRefunded)} icon={Wallet} />
+          {FEATURES.payments && (
+            <>
+              <StatCard title="Total spent" value={formatMoney(a.totalAmountSpent)} icon={Wallet} />
+              <StatCard title="Total refunded" value={formatMoney(a.totalRefunded)} icon={Wallet} />
+            </>
+          )}
         </div>
       )}
     </div>

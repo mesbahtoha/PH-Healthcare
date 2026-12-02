@@ -1,4 +1,4 @@
-import { CalendarCheck, FileText, Wallet } from "lucide-react";
+import { CalendarCheck, FileText } from "lucide-react";
 
 const steps = [
   {
@@ -9,9 +9,9 @@ const steps = [
   },
   {
     n: "02",
-    icon: Wallet,
-    title: "Pay with bKash",
-    desc: "You're redirected to secure bKash checkout. Your invoice PDF arrives by email the moment payment succeeds.",
+    icon: CalendarCheck,
+    title: "Confirm your slot",
+    desc: "Booking confirms instantly. Your serial number and joining time are ready on your appointments page.",
   },
   {
     n: "03",

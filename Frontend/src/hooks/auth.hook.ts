@@ -44,8 +44,15 @@ export function useVerifyAccount() {
 }
 
 export function useRegistration() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: userRegistration,
+    onSuccess: (res) => {
+      // When email verification is disabled the API returns tokens directly,
+      // so registration signs the user in without an OTP step.
+      persistTokens(res);
+      queryClient.invalidateQueries({ queryKey: ["user"] });
+    },
   });
 }
 

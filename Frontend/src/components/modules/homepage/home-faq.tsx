@@ -7,11 +7,11 @@ const faqs = [
   },
   {
     q: "What is the cancellation and refund policy?",
-    a: "Cancel more than 1 hour before the schedule's start time and your bKash payment is refunded automatically. Cancelling later still cancels the appointment, but without a refund.",
+    a: "You can cancel from your appointments page any time before the consultation. Cancelling frees the slot for another patient.",
   },
   {
     q: "How do I join my consultation?",
-    a: "After payment succeeds, your invoice email includes the doctor's meet link, your serial number, and your exact joining time. Just open the link when your serial approaches.",
+    a: "When your booking is confirmed, your appointments page shows the doctor's meet link, your serial number, and your exact joining time. Open the link when your serial approaches.",
   },
   {
     q: "When do I receive my prescription?",
@@ -19,7 +19,7 @@ const faqs = [
   },
   {
     q: "Are the doctors verified?",
-    a: "Yes. Every doctor applies with credentials, verifies their email, and is reviewed by an admin team before they can publish schedules or consult patients.",
+    a: "Yes. Every doctor applies with credentials and is reviewed by an admin team before they can publish schedules or consult patients.",
   },
 ];
 

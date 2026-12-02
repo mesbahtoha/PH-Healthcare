@@ -35,7 +35,7 @@ export default function Hero() {
               <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">
                 New
               </span>
-              Same-day slots · bKash payments · Digital prescriptions
+              Same-day slots · Verified doctors · Digital prescriptions
             </span>
           </span>
 
@@ -45,9 +45,8 @@ export default function Hero() {
           </h1>
 
           <p className="max-w-xl text-base leading-relaxed text-slate-500 sm:text-lg">
-            Browse doctors with open slots for today, book in minutes, pay
-            securely with bKash, join your video consultation, and receive
-            your prescription by email.
+            Browse doctors with open slots for today, book in minutes, join
+            your video consultation, and receive your prescription by email.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
