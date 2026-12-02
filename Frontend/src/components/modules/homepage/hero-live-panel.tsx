@@ -29,7 +29,8 @@ export default function HeroLivePanel() {
     (data as { data?: Record<string, unknown>[] })?.data ?? [];
 
   return (
-    <div className="relative">
+    <div>
+      <div className="relative">
       {/* Backdrop layer for depth */}
       <div
         aria-hidden="true"
@@ -116,7 +117,16 @@ export default function HeroLivePanel() {
         )}
       </div>
 
-      {/* Rating card — in normal flow so it never overlaps the panel above */}
+      {/* Floating verified badge */}
+      <div className="absolute -top-5 -right-2 flex items-center gap-2 rounded-xl border border-slate-100 bg-white px-3 py-2 shadow-soft sm:-right-4">
+        <ShieldCheck aria-hidden="true" className="h-4 w-4 text-indigo-600" />
+        <span className="text-xs font-semibold text-slate-700">
+          Admin-verified doctors
+        </span>
+      </div>
+      </div>
+
+      {/* Rating card — outside the gradient wrapper, so no blue shade behind it */}
       <div className="relative mt-5 ml-2 w-fit rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-soft sm:ml-6">
         <div className="flex items-center">
           {["AR", "MK", "TN"].map((t, i) => (
@@ -136,14 +146,6 @@ export default function HeroLivePanel() {
         <p className="mt-1 text-xs font-medium text-slate-500">
           Loved by patients across the country
         </p>
-      </div>
-
-      {/* Floating verified badge */}
-      <div className="absolute -top-5 -right-2 flex items-center gap-2 rounded-xl border border-slate-100 bg-white px-3 py-2 shadow-soft sm:-right-4">
-        <ShieldCheck aria-hidden="true" className="h-4 w-4 text-indigo-600" />
-        <span className="text-xs font-semibold text-slate-700">
-          Admin-verified doctors
-        </span>
       </div>
     </div>
   );
