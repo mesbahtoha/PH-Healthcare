@@ -1,0 +1,96 @@
+import { Router } from "express";
+import { Role } from "../../../generated/prisma/enums";
+import { auth } from "../../middleware/checkAuth";
+import { validateRequest } from "../../middleware/validateRequest";
+import { AuthController } from "./auth.controller";
+import { UserValidation } from "./auth.validation";
+
+const router = Router();
+
+router.post(
+	"/register",
+	// (req : Request, res : Response, next : NextFunction) => {
+
+	// 	try {
+	// 		// const payload = req.body ? req.body : {}
+	// 		const payload = req.body ?? {}
+
+	// 		const result = PatientValidation.PatientRegistrationZodSchema.safeParse(payload);
+
+	// 		if (!result.success) {
+	// 			console.log(result.error);
+	// 			console.log(result.error.issues);
+
+	// 			throw new Error(result.error.issues[0].message)
+	// 		}
+
+	// 		req.body = result.data
+
+	// 		next()
+	// 	} catch (error) {
+
+	// 		next(error)
+	// 	}
+	// },
+
+	validateRequest(UserValidation.PatientRegistrationZodSchema),
+	AuthController.registerPatient,
+);
+router.post(
+	"/verify-email",
+	validateRequest(UserValidation.PatientEmailVerifyZodSchema),
+	AuthController.verifyPatientEmail,
+);
+router.post(
+	"/login",
+	validateRequest(UserValidation.LoginZodSchema),
+	AuthController.loginUser,
+);
+router.get(
+	"/me",
+	auth(Role.ADMIN, Role.DOCTOR, Role.PATIENT, Role.SUPER_ADMIN),
+	// validateRequest
+	AuthController.getMe,
+);
+router.post("/refresh-token", AuthController.refreshToken);
+router.post("/logout", AuthController.logoutUser);
+router.post("/google", AuthController.googleLogin);
+router.post(
+	"/forgot-password",
+	validateRequest(UserValidation.ForgotPasswordZodSchema),
+	AuthController.forgotPassword,
+);
+router.post(
+	"/reset-password",
+	validateRequest(UserValidation.ResetPasswordZodSchema),
+	AuthController.resetPassword,
+);
+router.post(
+	"/change-password",
+	auth(Role.ADMIN, Role.DOCTOR, Role.PATIENT, Role.SUPER_ADMIN),
+	validateRequest(UserValidation.ChangePasswordZodSchema),
+	AuthController.changePassword,
+);
+router.post(
+	"/set-password",
+	auth(Role.PATIENT),
+	validateRequest(UserValidation.SetPasswordZodSchema),
+	AuthController.setPassword,
+);
+router.post(
+	"/resend-patient-otp",
+	validateRequest(UserValidation.ResendOtpZodSchema),
+	AuthController.resendPatientOtp,
+);
+router.post(
+	"/resend-doctor-otp",
+	validateRequest(UserValidation.ResendOtpZodSchema),
+	AuthController.resendDoctorOtp,
+);
+router.post(
+	"/create-admin",
+	auth(Role.ADMIN, Role.SUPER_ADMIN),
+	validateRequest(UserValidation.CreateAdminZodSchema),
+	AuthController.createAdmin,
+);
+export const AuthRoutes = router;

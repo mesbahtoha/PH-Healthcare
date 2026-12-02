@@ -1,257 +1,262 @@
-# PH Healthcare System — Backend
+# PH Healthcare — Full Stack HMS Demo
 
-REST API for a doctor-appointment platform: patients book consultations, doctors run them, admins manage the platform. This repo is the backend only.
+A healthcare management system for online doctor consultations: patients browse
+verified doctors, book a same-day slot, pay with bKash, and receive digital
+prescriptions. Doctors manage schedules and appointments, and admins review
+doctor applications and monitor platform activity.
 
-**Stack:** Node.js · Express 5 · TypeScript · Prisma 7 · PostgreSQL · JWT auth
+This repository contains **both** apps:
 
-## Where the project stands today
+| Folder      | App                        | Stack                                              |
+| ----------- | -------------------------- | -------------------------------------------------- |
+| `Backend/`  | REST API + serverless fn   | Node.js, Express 5, TypeScript, Prisma 7, PostgreSQL |
+| `Frontend/` | Web app                    | Next.js 16 (App Router), React 19, Tailwind CSS 4  |
 
-This is an early build, not the finished product. Right now the only working feature is authentication — a patient can register, log in, and fetch their own profile. Appointments, doctor schedules, payments, and everything else in [`Project Requirements.md`](./Project%20Requirements.md) is planned but not built yet.
+> **Demo data is included.** The seeded accounts below are for showcasing only.
+> Change every password before you use this with real data.
 
-Treat this README as a description of what the code *actually does today*, including its rough edges. A few are called out directly in [Known limitations](#known-limitations) further down — read that section before assuming something is broken on your end.
+---
 
-## Prerequisites
+## Demo login credentials
 
-| Tool           | Version | Check with |
-| -------------- | ------- | ---------- |
-| **Node.js**    | 20+     | `node -v`  |
-| **PostgreSQL** | 14+     | `psql -V`  |
+| Role        | Email                         | Password       |
+| ----------- | ----------------------------- | -------------- |
+| Super Admin | `superadmin@phhealthcare.com` | `Admin@12345`  |
+| Admin       | `admin@phhealthcare.com`      | `Admin@12345`  |
+| Doctor      | `doctor1@phhealthcare.com`    | `Doctor@12345` |
+| Patient     | `patient@phhealthcare.com`    | `Patient@12345` |
 
-Any package manager works (npm, pnpm, yarn, bun). The examples below use `npm`.
+Other demo doctors use `doctor2@…` through `doctor6@phhealthcare.com`
+(password `Doctor@12345`). Additional demo patients use
+`patient1@…` through `patient5@phhealthcare.com` (password `Patient@12345`).
 
-## Getting started
+The demo seeder creates:
 
-**1. Install dependencies**
+- 1 super admin, 1 admin
+- 6 approved doctors, 1 pending application, 1 rejected application
+- 6 patients
+- Today + tomorrow schedules for every approved doctor, plus a draft schedule
+- Appointments in every status (`PENDING`, `CONFIRMED`, `ONGOING`, `COMPLETED`,
+  `CANCELLED`) with matching bKash-style payments (`PAID`, `UNPAID`, `REFUNDED`)
+
+All of it is idempotent: running the seeder again fills in missing records
+instead of duplicating them.
+
+---
+
+## Local development
+
+### 1. Backend
 
 ```bash
+cd Backend
 npm install
-```
 
-**2. Set up your environment file**
-
-```bash
+# Create your env file and set DATABASE_URL to a Postgres/Neon database
 cp .env.example .env
-```
 
-Open `.env` and point `DATABASE_URL` at a Postgres database you can connect to:
+# Create the tables (first time) / apply pending migrations
+npx prisma migrate deploy
 
-```
-DATABASE_URL="postgresql://YOUR_USERNAME:YOUR_PASSWORD@localhost:5432/ph_healthcare?schema=public"
-```
+# (optional, recommended) create the demo accounts and appointments
+npm run seed
 
-The database doesn't need to exist beforehand — `prisma migrate dev` creates it. The other variables in `.env.example` are fine to leave as-is for local development; see [Environment variables](#environment-variables) for what each one does.
-
-**3. Generate the Prisma client**
-
-```bash
-npx prisma generate
-```
-
-Prisma writes a typed client into `src/generated/prisma`. That folder is git-ignored, so a fresh clone never has it, and almost every file under `src/` imports from it — skip this step and nothing compiles. Re-run it any time you change a file in `prisma/schema/`.
-
-**4. Run the migrations**
-
-```bash
-npx prisma migrate dev
-```
-
-This creates the `user` and `patient` tables using the SQL already committed under `prisma/migrations/`.
-
-**5. Start the server**
-
-```bash
 npm run dev
 ```
 
-You should see:
-
-```
-Connected to the database successfully.
-Server is running on port 5000
-```
-
-Confirm it's up:
+The API starts on <http://localhost:5000>. Health check:
 
 ```bash
 curl http://localhost:5000/
-# {"success":true,"message":"Welcome to PH Healthcare System Backend"}
 ```
 
-## Environment variables
+> On Windows PowerShell use `Copy-Item .env.example .env` instead of `cp`.
 
-`src/app/config/index.ts` is the only place `process.env` is read — application code should import `config` from there rather than reaching for `process.env` directly.
-
-| Variable                  | What it's for                                                      |
-| -------------------------- | ------------------------------------------------------------------ |
-| `NODE_ENV`                 | `development` includes the raw error and stack trace in API error responses |
-| `PORT`                     | Port the HTTP server listens on                                    |
-| `DATABASE_URL`             | Postgres connection string, used by both Prisma and the app        |
-| `JWT_ACCESS_SECRET`        | Signing key for access tokens                                      |
-| `JWT_REFRESH_SECRET`       | Signing key for refresh tokens                                     |
-| `JWT_ACCESS_EXPIRES_IN`    | Access token lifetime (e.g. `15m`, `1d`)                            |
-| `JWT_REFRESH_EXPIRES_IN`   | Refresh token lifetime                                              |
-| `BCRYPT_SALT_ROUNDS`       | Read into config but not wired up yet — password hashing currently uses a hardcoded value (see below) |
-| `BACKEND_URL`              | Read into config but not used anywhere yet                          |
-| `FRONTEND_URL`             | Added to the CORS allowlist                                        |
-
-There's no validation on startup: if a variable is missing, `config` simply holds `undefined` for it, and the app boots anyway. The first sign of trouble is usually a runtime error the moment that value is actually used — for `JWT_ACCESS_SECRET`, that means the very first login or registration.
-
-Before deploying anywhere, replace the JWT secrets — the ones in `.env.example` are placeholders anyone can guess:
+### 2. Frontend
 
 ```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+cd Frontend
+npm install
+
+# .env.local
+# NEXT_PUBLIC_API_BASE_URL=http://localhost:5000/api/v1
+# NEXT_PUBLIC_GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+cp .env.example .env.local
+
+npm run dev
 ```
+
+The app starts on <http://localhost:3000>.
+
+---
+
+## Deploying to Vercel
+
+Create **two Vercel projects** from the same GitHub repository — one for the
+API and one for the web app. Vercel supports monorepos by setting a project's
+**Root Directory**.
+
+### 1. Backend project
+
+1. Vercel → **Add New → Project** → import `mesbahtoha/PH-Healthcare`.
+2. Set **Root Directory** to `Backend`.
+3. Framework preset: **Other** (Vercel reads `Backend/vercel.json`).
+4. Add the environment variables below, then **Deploy**.
+
+`Backend/vercel.json` already:
+
+- builds the app with `npm run vercel-build`
+  (`prisma migrate deploy && prisma generate && tsup`),
+- bundles everything into `dist/index.js` and exposes it through `api/index.js`,
+- rewrites every path to the API function,
+- schedules the unverified-doctor cleanup cron job.
+
+Required backend environment variables:
+
+| Variable | Notes |
+| -------- | ----- |
+| `DATABASE_URL` | Postgres/Neon connection string. Use the **pooled** connection string on Vercel. |
+| `JWT_ACCESS_SECRET` | Long random string. |
+| `JWT_REFRESH_SECRET` | A different long random string. |
+| `JWT_ACCESS_EXPIRES_IN` | e.g. `1d` |
+| `JWT_REFRESH_EXPIRES_IN` | e.g. `7d` |
+| `BCRYPT_SALT_ROUNDS` | e.g. `10` |
+| `BACKEND_URL` | `https://<your-backend>.vercel.app` |
+| `FRONTEND_URL` | `https://<your-frontend>.vercel.app` (or comma-separated `FRONTEND_URLS`) |
+| `GOOGLE_CLIENT_ID` | Optional, for Google sign-in. |
+| `REDIS_USER`, `REDIS_PASSWORD`, `REDIS_HOST`, `REDIS_PORT` | Needed for OTP registration and password reset. |
+| `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_SENDER` | Needed for verification/welcome emails. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Needed for uploads and prescription PDFs. |
+| `BKASH_BASE_URL`, `BKASH_USERNAME`, `BKASH_PASSWORD`, `BKASH_APP_KEY`, `BKASH_APP_SECRET` | bKash sandbox credentials. |
+| `BKASH_CALLBACK_URL` | `https://<your-backend>.vercel.app/api/v1` |
+| `CRON_SECRET` | Random string. Vercel sends it automatically to the cron route. |
+| `DEMO_SEED_SECRET` | Random string that unlocks the demo seeding endpoint. |
+
+### 2. Frontend project
+
+1. Vercel → **Add New → Project** → import the same repository again.
+2. Set **Root Directory** to `Frontend`.
+3. Framework preset: **Next.js** (auto-detected).
+4. Add:
+
+| Variable | Value |
+| -------- | ----- |
+| `NEXT_PUBLIC_API_BASE_URL` | `https://<your-backend>.vercel.app/api/v1` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Same Google client ID as the backend (optional). |
+
+5. Deploy.
+
+`NEXT_PUBLIC_*` values are baked in at build time, so **redeploy the frontend
+after changing `NEXT_PUBLIC_API_BASE_URL`**.
+
+### 3. After the first deploy (important order)
+
+1. **Wait for the backend build to finish.** It runs `prisma migrate deploy`
+   automatically, so the production database gets every table.
+2. **Point the backend at the frontend domain.** Set `FRONTEND_URL` (or
+   `FRONTEND_URLS`) to the deployed frontend URL and redeploy the backend.
+   CORS and the bKash redirect use this value.
+3. **Seed the demo data** (one time):
+
+   ```bash
+   curl -X POST https://<your-backend>.vercel.app/api/v1/demo/seed \
+     -H "x-demo-seed-secret: <your DEMO_SEED_SECRET>"
+   ```
+
+   You can also run it locally against the production database:
+
+   ```bash
+   cd Backend
+   DATABASE_URL="<production DATABASE_URL>" npm run seed
+   ```
+
+   The endpoint is disabled unless `DEMO_SEED_SECRET` is set, and it requires
+   the matching header. After seeding you can remove the env var and redeploy
+   to disable the endpoint completely.
+4. **Check the API**:
+
+   ```bash
+   curl https://<your-backend>.vercel.app/
+   ```
+
+5. **Log in** on the frontend with one of the demo accounts above.
+6. **Google sign-in (optional):** in Google Cloud Console → OAuth client, add
+   your frontend domain (and `http://localhost:3000`) under *Authorized
+   JavaScript origins*. The backend only needs the matching `GOOGLE_CLIENT_ID`.
+7. **bKash (optional):** set `BKASH_CALLBACK_URL` to
+   `https://<your-backend>.vercel.app/api/v1` in the bKash sandbox dashboard.
+8. **Cron:** `vercel.json` schedules the cleanup job daily at 00:00 UTC. Vercel
+   adds `Authorization: Bearer <CRON_SECRET>` automatically.
+
+> Vercel sets `NODE_ENV=production` for deployments automatically. The backend
+> then issues `Secure; SameSite=None` auth cookies, which is what lets the
+> frontend and backend work on different `*.vercel.app` domains.
+
+---
+
+## Useful commands
+
+### Backend (`cd Backend`)
+
+```bash
+npm run dev            # local dev server (tsx watch)
+npm run build          # prisma generate + tsup bundle
+npm run start          # run the built server
+npm run seed           # create/refresh demo data
+npx prisma migrate dev # create + apply a migration locally
+npx prisma migrate deploy # apply migrations to the target DATABASE_URL
+npx prisma studio      # browse the database
+```
+
+### Frontend (`cd Frontend`)
+
+```bash
+npm run dev     # Next.js dev server
+npm run build   # production build
+npm run start   # serve the production build
+npm run lint    # Biome checks
+```
+
+---
 
 ## Project structure
 
 ```
-src/
-├── server.ts                       # connects to the DB, then starts listening
-├── app.ts                          # express app: cors, body parsing, routes, error handling
-├── generated/prisma/                # Prisma client — git-ignored, run `npx prisma generate`
-└── app/
-    ├── config/index.ts              # reads and exposes every environment variable
-    ├── lib/prisma.ts                # shared PrismaClient instance — always import this, don't `new` your own
-    ├── middleware/
-    │   ├── checkAuth.ts             # exports `auth(...roles)`, the JWT + role guard
-    │   ├── globalErrorHandler.ts    # turns thrown errors into JSON responses
-    │   └── notFound.ts              # catch-all for unmatched routes
-    ├── utils/
-    │   ├── catchAsync.ts            # wraps async route handlers so thrown errors reach the error handler
-    │   ├── jwt.ts                   # sign / verify helpers
-    │   └── sendResponse.ts          # the standard `{ success, statusCode, message, data }` envelope
-    └── module/
-        └── auth/                    # the one feature module that exists so far
-            ├── auth.route.ts
-            ├── auth.controller.ts
-            ├── auth.service.ts
-            └── auth.interface.ts
-
-prisma/
-├── schema/
-│   ├── schema.prisma                # generator + datasource only
-│   ├── user.prisma
-│   ├── patient.prisma
-│   └── enums.prisma                 # Role, UserStatus, Gender
-└── migrations/                      # generated SQL, committed to git
+PH-Healthcare/
+├── Backend/
+│   ├── api/index.js            # Vercel function entry → dist/index.js
+│   ├── prisma/
+│   │   ├── schema/             # split Prisma schema
+│   │   └── migrations/
+│   ├── public/                 # static output dir required by vercel.json
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── module/         # auth, doctor, patient, schedule, appointment, payment, prescription, analytics, user
+│   │   │   ├── lib/            # prisma, redis, cloudinary, nodemailer, bKash, cron
+│   │   │   ├── middleware/
+│   │   │   └── utils/demo-seed.ts
+│   │   ├── app.ts              # express app
+│   │   ├── index.ts            # Vercel/serverless export
+│   │   └── server.ts           # long-running server bootstrap
+│   └── vercel.json
+└── Frontend/
+    ├── src/app/                # Next.js App Router pages
+    ├── src/api/                # API client functions
+    ├── src/hooks/              # TanStack Query hooks
+    ├── src/components/
+    └── vercel.json
 ```
 
-Prisma's schema is split across multiple files, wired together by `prisma.config.ts` at the repo root. That file also loads `.env` so the Prisma CLI can see `DATABASE_URL`.
+---
 
-**The data model:** a `User` has at most one `Patient` (1-to-1). Registering writes both rows in a single nested Prisma call. Deletes are meant to be soft — there's an `isDeleted` flag and a `deletedAt` timestamp on both models — but nothing in the codebase sets them yet; there's no delete endpoint at all right now.
+## Security notes
 
-## The API
-
-Base URL: `http://localhost:5000`
-
-| Method | Path                          | Auth required | Body                         |
-| ------ | ----------------------------- | ------------- | ----------------------------- |
-| `GET`  | `/`                            | –             | health check                  |
-| `POST` | `/api/v1/auth/register`        | –             | `name`, `email`, `password`   |
-| `POST` | `/api/v1/auth/login`           | –             | `email`, `password`           |
-| `GET`  | `/api/v1/auth/me`              | yes           | –                              |
-| `POST` | `/api/v1/auth/refresh-token`   | –             | reads the `refreshToken` cookie |
-
-Every response from `sendResponse` (i.e. everything except the root route) has this shape:
-
-```json
-{ "success": true, "statusCode": 200, "message": "...", "data": {} }
-```
-
-### Tokens: use the response body, not the cookies
-
-`register` and `login` return `accessToken` and `refreshToken` two ways: in the JSON body, and as cookies. **Use the JSON body.** The cookies are set with `sameSite: "none"` but `secure: false` — that combination is invalid under the cookie spec, and modern browsers silently drop the cookie rather than send it. Grab `data.accessToken` from the response and send it yourself:
-
-```bash
-curl -X POST http://localhost:5000/api/v1/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Test Patient","email":"patient@example.com","password":"password123"}'
-
-curl http://localhost:5000/api/v1/auth/me \
-  -H "Authorization: Bearer <accessToken from the response above>"
-```
-
-`Authorization` accepts either `Bearer <token>` or the raw token with no prefix.
-
-## Roles and authentication
-
-Four roles exist in the schema — `SUPER_ADMIN`, `ADMIN`, `DOCTOR`, `PATIENT` — but **registration always creates a `PATIENT`.** `registerPatient` hardcodes `Role.PATIENT` and only reads `name`, `email`, and `password` out of the request body, so sending `"role": "ADMIN"` does nothing. There's no admin module and no seed script, so the other three roles aren't reachable through the API yet. To test them, register a normal user and change their `role` directly in the database with `npx prisma studio` (opens at `http://localhost:5555`) — then log in again, since the role is baked into the token at login time and an old token keeps the old role.
-
-`auth(...roles)`, exported from `checkAuth.ts`, is the route guard:
-
-```ts
-router.get('/me', auth(Role.ADMIN, Role.DOCTOR, Role.PATIENT, Role.SUPER_ADMIN), AuthController.getMe)
-```
-
-What it actually does, in order:
-
-1. Reads the token from the `accessToken` cookie, falling back to the `Authorization` header.
-2. Verifies the JWT signature.
-3. Checks the role **from the token payload** against the roles the route allows.
-4. Looks the user up in the database by matching `id`, `email`, `name`, *and* `role` all at once — if any of those four have changed since the token was issued, the lookup fails and the request is rejected, even though the account still exists.
-5. Rejects the request only if the user's `status` is exactly `BLOCKED`. It does **not** check `isDeleted` or a `DELETED` status, so a soft-deleted account can still authenticate as long as `status` wasn't also set to `BLOCKED`.
-
-## Known limitations
-
-Worth knowing before you spend time debugging what looks like your own mistake:
-
-- **Every error comes back as HTTP 500.** `globalErrorHandler` works out the "correct" status code internally but always sends the response with `500`, regardless. Read the `message` field, not the status code, to see what actually went wrong.
-- **No request validation.** Nothing checks that `email` looks like an email or that `password` meets any length requirement — Postgres and Prisma are the only things that will reject bad input, and usually not with a helpful message.
-- **`BCRYPT_SALT_ROUNDS` isn't used.** Password hashing in `auth.service.ts` calls `bcrypt.hash(password, 8)` with a hardcoded cost factor; the environment variable is read into `config` but nothing references it yet.
-- **No tests.** `npm test` is a placeholder.
-
-## Extending this starter
-
-New features go under `src/app/module/<name>/` as four files with strict responsibilities:
-
-| File                   | Responsibility                                                    |
-| ---------------------- | ------------------------------------------------------------------- |
-| `<name>.route.ts`      | Wires `auth(...roles)` to controller functions, exports `<Name>Routes` |
-| `<name>.controller.ts` | Reads `req.body` / `req.user`, calls the service, calls `sendResponse` |
-| `<name>.service.ts`    | All business logic and every Prisma call for the module              |
-| `<name>.interface.ts`  | The TypeScript types for the module's payloads                       |
-
-Then mount it in `app.ts` next to the existing line:
-
-```ts
-app.use('/api/v1/doctor', DoctorRoutes)
-```
-
-Two rules keep the module boundaries useful rather than decorative:
-
-- **Controllers never call Prisma directly**, and **services never touch `req` or `res`.** If a service needs to know who's calling it, pass it the small `{ userId, email, name, role }` shape, not the whole request.
-- **Never spread `req.body` straight into a Prisma `create`/`update`.** Destructure the exact fields you expect. With no validation layer in front of the API, that destructuring is the only thing stopping someone from sending `"role": "ADMIN"` in a request body and having it stick.
-
-## Scripts
-
-```bash
-npm run dev     # start the server with auto-reload (tsx watch) — use this while developing
-npm run build   # typecheck with tsc and emit to dist/
-npm run start   # run the server once, no watching
-```
-
-There's no `npm run generate` / `migrate` / `studio` wrapper — call Prisma's CLI directly:
-
-```bash
-npx prisma generate     # regenerate the client after editing prisma/schema/
-npx prisma migrate dev  # create + apply a migration
-npx prisma studio       # browser GUI for your data, at http://localhost:5555
-```
-
-### A note on `npm run build`
-
-`npm run build` is useful for catching type errors, but its output isn't directly runnable with `node`. The codebase uses extensionless relative imports (`from './app'`), which `tsx` resolves fine but Node's native ESM loader doesn't — running `node dist/src/server.js` fails with `ERR_UNSUPPORTED_DIR_IMPORT`. That's why `npm run start` runs the TypeScript source through `tsx` rather than executing `dist/`.
-
-## Troubleshooting
-
-**`Cannot find module '.../src/generated/prisma/client'`**
-Run `npx prisma generate` — see step 3 of [Getting started](#getting-started).
-
-**`Can't reach database server` / `ECONNREFUSED`**
-Postgres isn't running, or `DATABASE_URL` points somewhere it can't reach. Confirm with `pg_isready -h localhost -p 5432`.
-
-**`P1010: User was denied access on the database`**
-The username or password in `DATABASE_URL` doesn't match a real role on your Postgres server. `psql -c '\du'` lists the roles that actually exist; `whoami` gives you your OS username, which is usually your local superuser with no password.
-
-**Login or register throws instead of returning a token**
-Check that `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` are actually set in your `.env` — `jsonwebtoken` throws if the signing secret is `undefined`, and this project doesn't validate environment variables on startup.
+- Never commit `.env` / `.env.local`. They are git-ignored. `Backend/.env.example`
+  contains placeholders only.
+- Rotate the JWT secrets, database password, Redis password, SMTP app password,
+  Cloudinary keys and bKash keys before using real data.
+- The demo seeder only creates `@phhealthcare.com` accounts; delete them before
+  going to production.
+- The original standalone Frontend Git history was preserved locally as
+  `Frontend/.git-local-backup/` when it was folded into this monorepo. It is
+  git-ignored and safe to delete.
