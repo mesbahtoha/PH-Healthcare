@@ -474,13 +474,18 @@ async function ensureTodaysSchedule(
 	const dayStart = startOfDay(startDateTime);
 	const dayEnd = addDays(dayStart, 1);
 
-	// Reuse whatever schedule this doctor already has today so repeated seed
-	// runs do not create one schedule per invocation.
+	// Reuse an upcoming schedule this doctor already has today so repeated
+	// seed runs do not create one schedule per invocation. If the existing
+	// schedule already started, create a fresh slot later today instead.
 	const existing = await prisma.schedule.findFirst({
 		where: {
 			doctorId,
 			isDeleted: false,
-			startDateTime: { gte: dayStart, lt: dayEnd },
+			startDateTime: {
+				gte: dayStart,
+				lt: dayEnd,
+				gt: new Date(),
+			},
 		},
 		orderBy: { startDateTime: "asc" },
 	});
