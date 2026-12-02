@@ -24,7 +24,7 @@ export default function DoctorDetailPage({
     limit: 10,
   });
   const schedules =
-    (schedRes as { data?: { data?: Record<string, unknown>[] } })?.data?.data ?? [];
+    (schedRes as { data?: Record<string, unknown>[] })?.data ?? [];
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">

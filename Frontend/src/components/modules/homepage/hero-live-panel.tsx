@@ -25,8 +25,7 @@ const avatarTints = [
 export default function HeroLivePanel() {
   const { data, isLoading } = useAvailableDoctorsToday({ page: 1, limit: 3 });
   const doctors =
-    (data as { data?: { data?: Record<string, unknown>[] } })?.data?.data ??
-    [];
+    (data as { data?: Record<string, unknown>[] })?.data ?? [];
 
   return (
     <div className="relative">

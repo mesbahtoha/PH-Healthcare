@@ -18,9 +18,9 @@ export default function AdminPatientsPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [query, setQuery] = useState<Record<string, string | number>>({ page: 1, limit: 10 });
   const { data, isLoading, refetch } = usePatients(query);
-  const payload = data as { data?: { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } } };
-  const patients = payload?.data?.data ?? [];
-  const meta = payload?.data?.meta;
+  const payload = data as { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } };
+  const patients = payload?.data ?? [];
+  const meta = payload?.meta;
   const { mutate } = useUpdateUserStatus();
 
   return (

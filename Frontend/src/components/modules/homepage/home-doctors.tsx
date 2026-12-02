@@ -22,7 +22,7 @@ export default function HomeDoctors() {
     page: 1,
     limit: 6,
   });
-  const doctors = (data as { data?: { data?: unknown[] } })?.data?.data ?? [];
+  const doctors = (data as { data?: unknown[] })?.data ?? [];
 
   return (
     <section className="bg-white">

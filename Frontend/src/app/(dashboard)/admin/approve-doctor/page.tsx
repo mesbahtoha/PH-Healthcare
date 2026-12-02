@@ -94,9 +94,9 @@ function DoctorList({ status }: { status: string }) {
   const [selected, setSelected] = useState<Record<string, unknown> | null>(null);
 
   const { data, isLoading } = useAdminDoctors(query);
-  const payload = data as { data?: { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } } };
-  const doctors = payload?.data?.data ?? [];
-  const meta = payload?.data?.meta;
+  const payload = data as { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } };
+  const doctors = payload?.data ?? [];
+  const meta = payload?.meta;
 
   return (
     <div className="flex flex-col gap-4">

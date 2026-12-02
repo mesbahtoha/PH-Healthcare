@@ -22,9 +22,9 @@ export default function AdminAdminsPage() {
   const myRole = (meRes as { data?: { role?: string } })?.data?.role;
   const [query, setQuery] = useState<Record<string, string | number>>({ page: 1, limit: 10 });
   const { data, isLoading, refetch } = useAdmins(query);
-  const payload = data as { data?: { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } } };
-  const admins = payload?.data?.data ?? [];
-  const meta = payload?.data?.meta;
+  const payload = data as { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } };
+  const admins = payload?.data ?? [];
+  const meta = payload?.meta;
 
   const { mutate: create, isPending: creating } = useCreateAdmin();
   const { mutate: updateStatus } = useUpdateUserStatus();

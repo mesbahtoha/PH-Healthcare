@@ -26,9 +26,9 @@ export default function DoctorAppointmentsPage() {
   const [rxFor, setRxFor] = useState<string | null>(null);
 
   const { data, isLoading } = useDoctorAppointments(query);
-  const payload = data as { data?: { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } } };
-  const appointments = payload?.data?.data ?? [];
-  const meta = payload?.data?.meta;
+  const payload = data as { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } };
+  const appointments = payload?.data ?? [];
+  const meta = payload?.meta;
 
   const { mutate: updateStatus } = useUpdateAppointmentStatus();
   const { mutate: createRx, isPending: creatingRx } = useCreatePrescription();

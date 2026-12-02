@@ -32,9 +32,9 @@ export default function DoctorSchedulesPage() {
   const [editing, setEditing] = useState<Record<string, unknown> | null>(null);
 
   const { data, isLoading, refetch } = useMySchedules(query);
-  const payload = data as { data?: { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } } };
-  const schedules = payload?.data?.data ?? [];
-  const meta = payload?.data?.meta;
+  const payload = data as { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } };
+  const schedules = payload?.data ?? [];
+  const meta = payload?.meta;
 
   const { mutate: create, isPending: creating } = useCreateSchedule();
   const { mutate: publish } = usePublishSchedule();

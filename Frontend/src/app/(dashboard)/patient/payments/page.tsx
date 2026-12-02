@@ -13,9 +13,9 @@ import { useState } from "react";
 export default function PatientPaymentsPage() {
   const [query, setQuery] = useState<Record<string, string | number>>({ page: 1, limit: 10 });
   const { data, isLoading } = useMyPayments(query);
-  const payload = data as { data?: { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } } };
-  const payments = payload?.data?.data ?? [];
-  const meta = payload?.data?.meta;
+  const payload = data as { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } };
+  const payments = payload?.data ?? [];
+  const meta = payload?.meta;
 
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6">

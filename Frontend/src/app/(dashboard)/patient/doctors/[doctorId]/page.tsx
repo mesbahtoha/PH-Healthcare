@@ -24,7 +24,7 @@ export default function PatientDoctorDetailPage({
     limit: 20,
   });
   const schedules =
-    (schedRes as { data?: { data?: Record<string, unknown>[] } })?.data?.data ?? [];
+    (schedRes as { data?: Record<string, unknown>[] })?.data ?? [];
 
   const { mutate: book, isPending: booking } = useBookAppointment();
   const { mutate: pay } = usePayAppointment();
