@@ -130,6 +130,75 @@ export interface PrescriptionResult {
   prescription: string;
 }
 
+export interface TrendPoint {
+  date: string;
+  label: string;
+  total: number;
+  completed: number;
+  cancelled: number;
+  amount?: number;
+}
+
+export interface CountPoint {
+  date: string;
+  label: string;
+  count: number;
+}
+
+export interface AmountPoint {
+  date: string;
+  label: string;
+  amount: number;
+}
+
+export interface MonthPoint {
+  month: string;
+  label: string;
+  total: number;
+  completed: number;
+  cancelled: number;
+  amount: number;
+}
+
+export interface MonthAmountPoint {
+  month: string;
+  label: string;
+  amount: number;
+}
+
+export interface StatusPoint {
+  status: string;
+  count: number;
+}
+
+export interface NamedCount {
+  name: string;
+  count: number;
+}
+
+export interface AdminCharts {
+  appointmentsByDay: TrendPoint[];
+  revenueByDay: AmountPoint[];
+  patientsByDay: CountPoint[];
+  statusBreakdown: StatusPoint[];
+  doctorVerification: StatusPoint[];
+  topSpecializations: NamedCount[];
+}
+
+export interface DoctorCharts {
+  appointmentsByDay: TrendPoint[];
+  earningsByDay: AmountPoint[];
+  statusBreakdown: StatusPoint[];
+  scheduleStatus: StatusPoint[];
+}
+
+export interface PatientCharts {
+  appointmentsByMonth: MonthPoint[];
+  spendingByMonth: MonthAmountPoint[];
+  statusBreakdown: StatusPoint[];
+  topDoctors: NamedCount[];
+}
+
 export interface PatientAnalytics {
   totalAppointments: number;
   upcomingAppointments: number;
@@ -137,6 +206,7 @@ export interface PatientAnalytics {
   cancelledAppointments: number;
   totalAmountSpent: number;
   totalRefunded: number;
+  charts: PatientCharts;
 }
 
 export interface DoctorAnalytics {
@@ -149,6 +219,7 @@ export interface DoctorAnalytics {
   cancelledAppointments: number;
   totalDoctorEarnings: number;
   totalDoctorRefunded: number;
+  charts: DoctorCharts;
 }
 
 export interface AdminAnalytics {
@@ -162,6 +233,7 @@ export interface AdminAnalytics {
   totalCancelledAppointments: number;
   totalRevenue: number;
   totalRefunded: number;
+  charts: AdminCharts;
 }
 
 export interface MedicineInput {

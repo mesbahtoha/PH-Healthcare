@@ -30,7 +30,7 @@ export default function HomeCta() {
             <div className="flex flex-wrap justify-center gap-3">
               <Button
                 size="lg"
-                className="rounded-full bg-white text-indigo-900 shadow-cta transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-50"
+                className="rounded-full bg-white text-indigo-900 shadow-cta transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-50 dark:!bg-white dark:!text-indigo-900 dark:hover:!bg-indigo-50"
                 render={<Link href="/register" />}
                 nativeButton={false}
               >

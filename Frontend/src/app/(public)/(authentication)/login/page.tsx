@@ -1,11 +1,15 @@
 import Logo from "@/assets/svg/Logo";
 import LoginForm from "@/components/form/login-form";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import Link from "next/link";
 import { Suspense } from "react";
 
 export default function LoginPage() {
   return (
-    <div className="grid min-h-svh lg:grid-cols-2">
+    <div className="relative grid min-h-svh lg:grid-cols-2">
+      <div className="absolute top-4 right-4 z-10">
+        <ThemeToggle />
+      </div>
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex justify-center gap-2 md:justify-start">
           <Link href="/" className="flex items-center gap-2 font-medium">

@@ -38,3 +38,6 @@ next-env.d.ts
 # The original standalone frontend Git history, kept locally when the
 # frontend was folded into this monorepo. Safe to delete.
 Frontend/.git-local-backup/
+
+# Local reference screenshots
+Screenshots/

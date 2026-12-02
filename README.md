@@ -12,6 +12,15 @@ The repository contains both applications:
 | `Backend/`  | REST API + Vercel functions  | Node.js, Express 5, TypeScript, Prisma 7, PostgreSQL |
 | `Frontend/` | Web application              | Next.js 16, React 19, Tailwind CSS 4                 |
 
+## Highlights
+
+- Role-aware dashboards with live charts for admins, doctors and patients.
+- Light and dark themes with a persisted toggle.
+- Same-day appointment booking with automatic confirmation.
+- Digital prescription creation by doctors and PDF access for patients.
+- Doctor application review, approval and rejection workflow.
+- Responsive layouts across desktop, tablet and mobile.
+
 ---
 
 ## Seeded accounts

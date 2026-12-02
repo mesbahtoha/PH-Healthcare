@@ -9,7 +9,7 @@ const connectionString = `${process.env.DATABASE_URL}`;
 // connections much less frequent than the pg defaults.
 const adapter = new PrismaPg({
 	connectionString,
-	max: 5,
+	max: 10,
 	keepAlive: true,
 	idleTimeoutMillis: 30_000,
 	connectionTimeoutMillis: 15_000,
