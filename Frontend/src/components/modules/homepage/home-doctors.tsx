@@ -3,6 +3,7 @@
 import { useAvailableDoctorsToday } from "@/hooks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getApiErrorMessage } from "@/lib/apiClient";
 import { formatMoney } from "@/utils";
 import { ArrowRight, Clock } from "lucide-react";
 import Link from "next/link";
@@ -17,7 +18,10 @@ function initials(name: string) {
 }
 
 export default function HomeDoctors() {
-  const { data, isLoading } = useAvailableDoctorsToday({ page: 1, limit: 6 });
+  const { data, isLoading, isError, error } = useAvailableDoctorsToday({
+    page: 1,
+    limit: 6,
+  });
   const doctors = (data as { data?: { data?: unknown[] } })?.data?.data ?? [];
 
   return (
@@ -52,7 +56,20 @@ export default function HomeDoctors() {
             Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-48 w-full rounded-xl" />
             ))}
-          {!isLoading && doctors.length === 0 && (
+          {!isLoading && isError && (
+            <div className="col-span-full rounded-xl border border-dashed border-red-200 bg-red-50 p-10 text-center">
+              <p className="font-semibold text-slate-900">
+                Could not load doctors
+              </p>
+              <p className="mt-1 text-sm text-slate-500">
+                {getApiErrorMessage(
+                  error,
+                  "The API is unreachable. Check NEXT_PUBLIC_API_BASE_URL and make sure the backend is running.",
+                )}
+              </p>
+            </div>
+          )}
+          {!isLoading && !isError && doctors.length === 0 && (
             <div className="col-span-full rounded-xl border border-dashed border-slate-200 bg-slate-50 p-10 text-center">
               <p className="font-semibold text-slate-900">
                 No doctors available right now

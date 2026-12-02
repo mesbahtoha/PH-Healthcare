@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { DataPagination } from "@/components/shared/data-pagination";
 import { TableSkeleton } from "@/components/shared/table-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
+import { getApiErrorMessage } from "@/lib/apiClient";
 import { formatMoney } from "@/utils";
 import Link from "next/link";
 import { useState } from "react";
@@ -18,7 +19,7 @@ export default function DoctorsPage() {
   const [specialization, setSpecialization] = useState("");
   const [query, setQuery] = useState<Record<string, string | number>>({ page: 1, limit: 9 });
 
-  const { data, isLoading } = usePublicDoctors(query);
+  const { data, isLoading, isError, error } = usePublicDoctors(query);
   const payload = data as { data?: { data?: Record<string, unknown>[]; meta?: { page: number; limit: number; total: number; totalPages: number } } };
   const doctors = payload?.data?.data ?? [];
   const meta = payload?.data?.meta;
@@ -53,12 +54,24 @@ export default function DoctorsPage() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {isLoading && <TableSkeleton rows={6} />}
-        {!isLoading && doctors.length === 0 && (
+        {!isLoading && isError && (
+          <div className="col-span-full">
+            <EmptyState
+              title="Could not load doctors"
+              description={getApiErrorMessage(
+                error,
+                "The API is unreachable. Check NEXT_PUBLIC_API_BASE_URL and make sure the backend is running.",
+              )}
+            />
+          </div>
+        )}
+        {!isLoading && !isError && doctors.length === 0 && (
           <div className="col-span-full">
             <EmptyState title="No doctors found" description="Try a different search." />
           </div>
         )}
         {!isLoading &&
+          !isError &&
           doctors.map((d) => (
             <Card key={d.id as string}>
               <CardHeader>
