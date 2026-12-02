@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { DataPagination } from "@/components/shared/data-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
+import { DoctorAvatar } from "@/components/shared/doctor-avatar";
 import { TableSkeleton } from "@/components/shared/table-skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { formatMoney } from "@/utils";
@@ -51,8 +52,19 @@ export default function PatientDoctorsPage() {
           doctors.map((d) => (
             <Card key={d.id as string}>
               <CardHeader>
-                <CardTitle>{d.name as string}</CardTitle>
-                <p className="text-sm text-muted-foreground">{d.specialization as string}</p>
+                <div className="flex items-center gap-3">
+                  <DoctorAvatar
+                    name={String(d.name)}
+                    licenseNumber={d.licenseNumber as string | undefined}
+                    className="h-14 w-14"
+                  />
+                  <div className="min-w-0">
+                    <CardTitle className="truncate">{d.name as string}</CardTitle>
+                    <p className="truncate text-sm text-muted-foreground">
+                      {d.specialization as string}
+                    </p>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
                 <p className="text-sm">Fee: {formatMoney(d.consultationFee as number | string)}</p>

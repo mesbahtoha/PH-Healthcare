@@ -2,6 +2,7 @@
 
 import { ReactNode } from "react";
 import { ThemeProvider } from "next-themes";
+import { FEATURES } from "@/lib/features";
 import QueryProvider from "./query.provider";
 import GoogleAuthProvider from "./google-auth.provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -11,7 +12,8 @@ export default function Providers({ children }: { children: ReactNode }) {
     <ThemeProvider
       attribute="class"
       defaultTheme="system"
-      enableSystem
+      enableSystem={FEATURES.darkMode}
+      forcedTheme={FEATURES.darkMode ? undefined : "light"}
       disableTransitionOnChange
     >
       <GoogleAuthProvider>

@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { DataPagination } from "@/components/shared/data-pagination";
 import { TableSkeleton } from "@/components/shared/table-skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
+import { DoctorAvatar } from "@/components/shared/doctor-avatar";
 import { getApiErrorMessage } from "@/lib/apiClient";
 import { formatMoney } from "@/utils";
 import Link from "next/link";
@@ -75,8 +76,19 @@ export default function DoctorsPage() {
           doctors.map((d) => (
             <Card key={d.id as string}>
               <CardHeader>
-                <CardTitle>{d.name as string}</CardTitle>
-                <p className="text-sm text-muted-foreground">{d.specialization as string}</p>
+                <div className="flex items-center gap-3">
+                  <DoctorAvatar
+                    name={String(d.name)}
+                    licenseNumber={d.licenseNumber as string | undefined}
+                    className="h-14 w-14"
+                  />
+                  <div className="min-w-0">
+                    <CardTitle className="truncate">{d.name as string}</CardTitle>
+                    <p className="truncate text-sm text-muted-foreground">
+                      {d.specialization as string}
+                    </p>
+                  </div>
+                </div>
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
                 <p className="text-sm text-muted-foreground">

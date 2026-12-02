@@ -13,4 +13,5 @@ export const FEATURES = {
   emailVerification:
     process.env.NEXT_PUBLIC_EMAIL_VERIFICATION_ENABLED === "true",
   payments: process.env.NEXT_PUBLIC_PAYMENTS_ENABLED === "true",
+  darkMode: process.env.NEXT_PUBLIC_DARK_MODE_ENABLED === "true",
 } as const;

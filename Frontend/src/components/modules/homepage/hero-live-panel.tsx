@@ -2,19 +2,11 @@
 
 import { useAvailableDoctorsToday } from "@/hooks";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DoctorAvatar } from "@/components/shared/doctor-avatar";
 import { FEATURES } from "@/lib/features";
 import { formatMoney } from "@/utils";
 import { ArrowRight, ShieldCheck, Star, Wallet } from "lucide-react";
 import Link from "next/link";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
 
 const avatarTints = [
   "bg-gradient-brand",
@@ -76,12 +68,11 @@ export default function HeroLivePanel() {
                 href={`/doctors/${d.id}`}
                 className="group flex items-center gap-3 rounded-lg border border-slate-100 p-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-100 hover:shadow-soft"
               >
-                <span
-                  aria-hidden="true"
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white ${avatarTints[i % avatarTints.length]}`}
-                >
-                  {initials(String(d.name ?? "?"))}
-                </span>
+                <DoctorAvatar
+                  name={String(d.name ?? "?")}
+                  licenseNumber={d.licenseNumber as string | undefined}
+                  className="h-10 w-10"
+                />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold text-slate-900">
                     {d.name as string}

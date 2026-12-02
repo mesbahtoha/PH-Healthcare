@@ -3,19 +3,11 @@
 import { useAvailableDoctorsToday } from "@/hooks";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DoctorAvatar } from "@/components/shared/doctor-avatar";
 import { getApiErrorMessage } from "@/lib/apiClient";
 import { formatMoney } from "@/utils";
 import { ArrowRight, Clock } from "lucide-react";
 import Link from "next/link";
-
-function initials(name: string) {
-  return name
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
 
 export default function HomeDoctors() {
   const { data, isLoading, isError, error } = useAvailableDoctorsToday({
@@ -89,12 +81,11 @@ export default function HomeDoctors() {
                   className="group flex flex-col rounded-xl border border-slate-100 bg-white p-6 shadow-soft transition-all duration-200 hover:-translate-y-1 hover:shadow-lift"
                 >
                   <div className="flex items-center gap-4">
-                    <span
-                      aria-hidden="true"
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-brand text-sm font-extrabold text-white"
-                    >
-                      {initials(String(d.name ?? "?"))}
-                    </span>
+                    <DoctorAvatar
+                      name={String(d.name ?? "?")}
+                      licenseNumber={d.licenseNumber as string | undefined}
+                      className="h-12 w-12"
+                    />
                     <div>
                       <h3 className="text-base font-semibold text-slate-900">
                         {d.name as string}

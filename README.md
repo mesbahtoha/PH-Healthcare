@@ -15,7 +15,8 @@ The repository contains both applications:
 ## Highlights
 
 - Role-aware dashboards with live charts for admins, doctors and patients.
-- Light and dark themes with a persisted toggle.
+- Doctor directory with sample portraits.
+- Light theme by default; dark theme is implemented and can be enabled later.
 - Same-day appointment booking with automatic confirmation.
 - Digital prescription creation by doctors and PDF access for patients.
 - Doctor application review, approval and rejection workflow.
@@ -103,6 +104,11 @@ environment variables. No component rewrites are needed.
 | Email OTP verification | `EMAIL_VERIFICATION_ENABLED=false`| `NEXT_PUBLIC_EMAIL_VERIFICATION_ENABLED=false` | Off     |
 | bKash payments         | `PAYMENTS_ENABLED=false`          | `NEXT_PUBLIC_PAYMENTS_ENABLED=false`       | Off     |
 | Google sign-in         | —                                 | `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED=false`   | Off     |
+| Dark theme             | —                                 | `NEXT_PUBLIC_DARK_MODE_ENABLED=false`      | Off     |
+
+The application currently runs in light mode. Set
+`NEXT_PUBLIC_DARK_MODE_ENABLED=true` and redeploy the frontend to show the
+theme toggle and enable dark mode.
 
 While email verification is off, new patient accounts are created already
 verified and registration signs the user in immediately. While payments are off,
@@ -195,6 +201,7 @@ frontend can be started with `npm run dev -- -p 3001`.
 | `NEXT_PUBLIC_GOOGLE_LOGIN_ENABLED` | Set to `true` to show the Google sign-in button. |
 | `NEXT_PUBLIC_EMAIL_VERIFICATION_ENABLED` | Set to `true` to show OTP verification pages. |
 | `NEXT_PUBLIC_PAYMENTS_ENABLED` | Set to `true` to enable bKash payment UI. |
+| `NEXT_PUBLIC_DARK_MODE_ENABLED` | Set to `true` to show the theme toggle and enable dark mode. |
 
 > `NEXT_PUBLIC_*` values are embedded at build time. Redeploy the frontend after
 > changing any of them.

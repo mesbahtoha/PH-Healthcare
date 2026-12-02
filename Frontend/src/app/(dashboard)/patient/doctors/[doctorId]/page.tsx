@@ -4,6 +4,7 @@ import { useBookAppointment, usePublicDoctorProfile, useTodaysSchedules } from "
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
+import { DoctorAvatar } from "@/components/shared/doctor-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { getApiErrorMessage } from "@/lib/apiClient";
@@ -68,8 +69,17 @@ export default function PatientDoctorDetailPage({
       {doctor && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-2xl">{doctor.name as string}</CardTitle>
-            <p className="text-muted-foreground">{doctor.specialization as string}</p>
+            <div className="flex items-center gap-4">
+              <DoctorAvatar
+                name={String(doctor.name)}
+                licenseNumber={doctor.licenseNumber as string | undefined}
+                className="h-20 w-20"
+              />
+              <div>
+                <CardTitle className="text-2xl">{doctor.name as string}</CardTitle>
+                <p className="text-muted-foreground">{doctor.specialization as string}</p>
+              </div>
+            </div>
           </CardHeader>
           <CardContent className="grid gap-2 text-sm md:grid-cols-2">
             <p><span className="font-medium">Qualifications:</span> {doctor.qualifications as string}</p>

@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { DataPagination } from "@/components/shared/data-pagination";
 import { EmptyState } from "@/components/shared/empty-state";
+import { DoctorAvatar } from "@/components/shared/doctor-avatar";
 import { TableSkeleton } from "@/components/shared/table-skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { toast } from "@/components/ui/toast";
@@ -71,9 +72,17 @@ export default function AdminDoctorsPage() {
             return (
               <Card key={d.id as string}>
                 <CardContent className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="font-medium">{String(d.name)}</p>
-                    <p className="text-sm text-muted-foreground">{String(d.email)} · {String(d.specialization)}</p>
+                  <div className="flex items-center gap-3">
+                    <DoctorAvatar
+                      name={String(d.name)}
+                      licenseNumber={d.licenseNumber as string | undefined}
+                      email={d.email as string | undefined}
+                      className="h-10 w-10"
+                    />
+                    <div>
+                      <p className="font-medium">{String(d.name)}</p>
+                      <p className="text-sm text-muted-foreground">{String(d.email)} · {String(d.specialization)}</p>
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <StatusBadge status={String(d.verificationStatus)} />
